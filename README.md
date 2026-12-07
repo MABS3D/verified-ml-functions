@@ -1,0 +1,119 @@
+# Verified ML functions
+
+[![Verification](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml/badge.svg)](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml)
+
+This is a collection of small machine learning calculations from 42 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
+
+Start with [Gated Attention](Papers/GatedAttention/README.md). If the input to a sigmoid gate is zero, the gate is one half. Multiplying by that gate must halve the value passing through it. Here is how we checked that idea in two settings.
+
+- In [Lean](Papers/GatedAttention/Lean/GatedAttention.lean), `zero_gate` proves this for every real vector of the stated size.
+- In the [PyTorch test](Papers/GatedAttention/tests/test_gated_attention.py), we set the gate weights to zero and compare the output with half the output of the same attention layer without a gate. Another test writes out all four heads and compares both the output and the gradients.
+
+Lean checks each proof against the definitions and assumptions in its file. A definition on its own does not prove a property. A passing PyTorch test establishes what happened on the inputs and devices it exercised. **We have no general proof that PyTorch implements every Lean definition exactly.** We also make no claim about model accuracy, training speed or the best training settings. Six entries link to a [separate note on counterexamples](https://github.com/MABS3D/ml-paper-counterexamples-lean).
+
+## Run one example
+
+Use Python 3.10 or later in a fresh virtual environment. For a CPU installation on Linux or Windows, run the following from the root of this checkout. If you already have PyTorch 2.6 or later for your GPU, you can skip the first command.
+
+```sh
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -e ".[test]"
+python -m pytest -q Papers/GatedAttention/tests
+```
+
+For the proofs, install [Elan](https://github.com/leanprover/elan). The checkout selects the Lean compiler and pins the Mathlib revision. The first command below downloads compiled Mathlib dependencies.
+
+```sh
+python tools/fetch_mathlib_cache.py
+lake --wfail build +Papers.GatedAttention.Proofs
+```
+
+## Run all checks
+
+The [verification record](VERIFICATION.md) gives the measured results and hardware for the first release.
+
+```sh
+python tools/check_catalog.py
+python -m pytest -q -ra
+lake --wfail build Papers
+lake env lean tools/Audit.lean
+```
+
+The [verification workflow](.github/workflows/verify.yml) runs the CPU tests and builds the local Lean files from source. The [axiom audit](tools/Audit.lean) inspects every local declaration, including its dependencies. It rejects proof placeholders and local axioms. The only foundational axioms it allows are `propext`, `Classical.choice` and `Quot.sound`. GPU cases run only when suitable hardware is available. The Engram mixed-precision test needs native BF16 on an Ampere or newer CUDA GPU.
+
+## Find a paper
+
+Each link opens a short guide with examples of what was proved, concrete tests and a link to the paper version we read. Some entries also contain NumPy or scalar Python calculations for comparison. The [catalog](catalog.json) lists the source and test files for each paper and the SHA-256 hashes of the paper copies we used. Code used by more than one paper is kept in one place.
+
+### Memory, attention and optimization
+
+| Paper | A calculation you can inspect |
+| --- | --- |
+| [Engram](Papers/Engram/README.md) | Looking up past tokens |
+| [Multi-Head Attention Residuals](Papers/MHAR/README.md) | Mixing earlier layers by head |
+| [Attention Residuals](Papers/AttentionResiduals/README.md) | Combining two attention passes |
+| [DeepCrossAttention](Papers/DeepCrossAttention/README.md) | Mixing the inputs to attention |
+| [Hyperloop Transformers](Papers/Hyperloop/README.md) | Mixing streams between loops |
+| [Manifold-Constrained Hyper-Connections](Papers/MHC/README.md) | Normalizing a stream-mixing matrix |
+| [Expanded Hyper-Connections](Papers/ExpandedHyperConnections/README.md) | Routing through selected streams |
+| [Ouro](Papers/Ouro/README.md) | Deciding at which step to exit |
+| [Huginn](Papers/Huginn/README.md) | Repeating a shared block |
+| [Gated Attention](Papers/GatedAttention/README.md) | Applying a gate to attention |
+| [Peri-LN](Papers/PeriLN/README.md) | Normalizing a residual branch |
+| [CompleteP](Papers/CompleteP/README.md) | Scaling weights and updates |
+| [ResFormer](Papers/ResFormer/README.md) | Reusing the first layer's values |
+| [Hybrid RoPE / NoPE](Papers/HybridRoPE/README.md) | Combining local and global attention |
+| [MuToR](Papers/MuToR/README.md) | Inserting register tokens |
+| [NorMuon](Papers/NorMuon/README.md) | Scaling an optimizer update |
+
+### Inference and latent reasoning
+
+| Paper | A calculation you can inspect |
+| --- | --- |
+| [DeepLook](Papers/DeepLook/README.md) | Scoring and pruning candidate answers |
+| [Coconut](Papers/Coconut/README.md) | Feeding a hidden state back as input |
+| [CODI](Papers/CODI/README.md) | Matching teacher and student states |
+| [Soft Thinking](Papers/SoftThinking/README.md) | Averaging candidate token embeddings |
+| [LOTUS](Papers/LOTUS/README.md) | Refining a state with a fixed input |
+| [Selective Latent Thinking](Papers/SelectiveLatentThinking/README.md) | Accepting a draft prefix |
+| [ALAR](Papers/ALAR/README.md) | Scoring latent and visible actions |
+| [Latent Thoughts Tuning](Papers/LatentThoughtsTuning/README.md) | Mixing a predicted embedding with context |
+| [HRPO](Papers/HRPO/README.md) | Switching between a token and a latent state |
+
+### Data and pretraining
+
+| Paper | A calculation you can inspect |
+| --- | --- |
+| [Dataset Decomposition](Papers/DatasetDecomposition/README.md) | Packing documents without losing tokens |
+| [MiniCPM / WSD](Papers/MiniCPM/README.md) | A warmup, stable and decay schedule |
+| [Anytime Pretraining](Papers/AnytimePretraining/README.md) | Averaging training iterates |
+| [Stacking Your Transformers](Papers/Stacking/README.md) | Copying and widening layers |
+| [A Bitter Lesson for Data Filtering](Papers/DataFiltering/README.md) | Comparing observed filtering runs |
+| [Synthetic Persona Pretraining](Papers/SyntheticPersona/README.md) | Scoring rotated answer choices |
+| [Understanding Reasoning from Pretraining to Post-Training](Papers/ReasoningScaling/README.md) | Reading a fitted reward curve |
+
+### Distillation, evaluation and learning from feedback
+
+| Paper | A calculation you can inspect |
+| --- | --- |
+| [ALM](Papers/ALM/README.md) | Aligning chunks across tokenizers |
+| [Quagmires in SFT–RL](Papers/Quagmires/README.md) | Evaluating checkpoints on held-out examples |
+| [REOPOLD](Papers/REOPOLD/README.md) | Selecting token-level distillation credit |
+| [OPD²](Papers/OPD2/README.md) | Combining two distillation signals |
+| [DAPO](Papers/DAPO/README.md) | Clipping policy updates and weighting tokens |
+| [Self-Distilled RLVR](Papers/SelfDistilledRLVR/README.md) | Assigning credit to individual tokens |
+
+### Weight merging, repeated data and abstention
+
+| Paper | A calculation you can inspect |
+| --- | --- |
+| [Long-to-Short](Papers/LongToShort/README.md) | Merging weights using curvature |
+| [MIR and SoftQ](Papers/MIR/README.md) | Masking context and counting repeated data |
+| [Larger Datasets Can Be Repeated More](Papers/MultiEpochSGD/README.md) | Reusing examples across SGD epochs |
+| [AgentAbstain](Papers/AgentAbstain/README.md) | Counting success on paired tasks |
+
+## What is included
+
+These are independent implementations of selected equations. A few tests use random hidden states or a [small causal model](testing/tiny_causal_model.py) so that they can exercise routing, latent feedback and weight merging in isolation. The collection contains no training pipeline or model checkpoints.
+
+The [MIT license](LICENSE) covers the original code and documentation here. The cited papers and external libraries keep their own terms.

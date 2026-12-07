@@ -1,0 +1,10 @@
+import Papers.MIR.Lean.MIR
+import Papers.MIR.Lean.MIRTheory
+import Papers.MIR.Lean.MIRArgmin
+import Papers.MIR.Lean.MIRConcentration
+import Papers.MIR.Lean.MIRGram
+import Papers.MIR.Lean.MIRKeyGain
+import Papers.MIR.Lean.MIRLogistic
+import Papers.MIR.Lean.MIRSquareLimit
+import Papers.MIR.Lean.MIRValidation
+import Papers.MIR.Lean.MIRWeakMask

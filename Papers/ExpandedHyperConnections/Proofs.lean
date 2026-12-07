@@ -1,0 +1,2 @@
+import Papers.ExpandedHyperConnections.Lean.XHC
+import Papers.ExpandedHyperConnections.Lean.XHCTheory

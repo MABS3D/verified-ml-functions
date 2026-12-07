@@ -1,0 +1,1065 @@
+[
+  {
+    "id": 1,
+    "title": "Engram",
+    "url": "https://arxiv.org/abs/2601.07372v2",
+    "folder": "Papers/Engram",
+    "lean": [
+      "Papers/Engram/Lean/Engram.lean"
+    ],
+    "pytorch": [
+      "Papers/Engram/pytorch/engram.py"
+    ],
+    "tests": [
+      "Papers/Engram/tests/test_engram.py"
+    ],
+    "source_sha256": {
+      "2601.07372v2.pdf": "8eab2dd35e4557d4142e5959697836f6cf926d0fbc29016257f1eea5be73df5d"
+    }
+  },
+  {
+    "id": 2,
+    "title": "Multi-Head Attention Residuals",
+    "url": "https://arxiv.org/abs/2607.27230v2",
+    "folder": "Papers/MHAR",
+    "lean": [
+      "Papers/MHAR/Lean/MHAR.lean",
+      "Papers/MHAR/Lean/MHAROnline.lean"
+    ],
+    "pytorch": [
+      "Papers/MHAR/pytorch/mhar.py"
+    ],
+    "tests": [
+      "Papers/MHAR/tests/test_mhar.py"
+    ],
+    "source_sha256": {
+      "2607.27230v2.html": "9b5aec35b03c88ecde40c5b94c4f190b127121bc9a3ac42ae7660c9ea84a7758"
+    }
+  },
+  {
+    "id": 3,
+    "title": "Attention Residuals",
+    "url": "https://arxiv.org/abs/2603.15031v1",
+    "folder": "Papers/AttentionResiduals",
+    "lean": [
+      "Papers/AttentionResiduals/Lean/AttnRes.lean"
+    ],
+    "pytorch": [
+      "Papers/AttentionResiduals/pytorch/attnres.py"
+    ],
+    "tests": [
+      "Papers/AttentionResiduals/tests/test_attnres.py"
+    ],
+    "source_sha256": {
+      "2603.15031v1.html": "049c2c47c8661f94932ef677cbb548cd14edbc6991b9c7e3a1dcb4130aa33e66",
+      "2603.15031v1.pdf": "444673994328f7be8aee9d96fb240596b6f254f06ebaa53a2673413a244198c9"
+    }
+  },
+  {
+    "id": 4,
+    "title": "DeepCrossAttention",
+    "url": "https://arxiv.org/abs/2502.06785v2",
+    "folder": "Papers/DeepCrossAttention",
+    "lean": [
+      "Papers/DeepCrossAttention/Lean/DCA.lean",
+      "Papers/DeepCrossAttention/Lean/DCAParity.lean",
+      "Papers/DeepCrossAttention/Lean/DCAAppendixA.lean",
+      "Papers/DeepCrossAttention/Lean/DCABaseClass.lean",
+      "Papers/DeepCrossAttention/Lean/DCABottleneck.lean",
+      "Papers/DeepCrossAttention/Lean/DCABudgets.lean",
+      "Papers/DeepCrossAttention/Lean/DCAClasses.lean",
+      "Papers/DeepCrossAttention/Lean/DCACubic.lean",
+      "Papers/DeepCrossAttention/Lean/DCAGatedClasses.lean",
+      "Papers/DeepCrossAttention/Lean/DCAGaussianRisk.lean",
+      "Papers/DeepCrossAttention/Lean/DCAMoment.lean",
+      "Papers/DeepCrossAttention/Lean/DCAReachable.lean",
+      "Papers/DeepCrossAttention/Lean/DCAResidualClass.lean",
+      "Papers/DeepCrossAttention/Lean/DCARisk.lean",
+      "Papers/DeepCrossAttention/Lean/DCASpectralBudget.lean",
+      "Papers/DeepCrossAttention/Lean/DCAV3Counterexample.lean"
+    ],
+    "pytorch": [
+      "Papers/DeepCrossAttention/pytorch/dca.py",
+      "Papers/DeepCrossAttention/pytorch/dca_base.py",
+      "Papers/DeepCrossAttention/pytorch/dca_classes.py",
+      "Papers/DeepCrossAttention/pytorch/dca_moment.py",
+      "Papers/DeepCrossAttention/pytorch/dca_reachable.py",
+      "Papers/DeepCrossAttention/pytorch/dca_residual.py",
+      "Papers/DeepCrossAttention/pytorch/dca_risk.py",
+      "Papers/DeepCrossAttention/pytorch/dca_budget.py"
+    ],
+    "tests": [
+      "Papers/DeepCrossAttention/tests/test_dca.py",
+      "Papers/DeepCrossAttention/tests/test_dca_base.py",
+      "Papers/DeepCrossAttention/tests/test_dca_classes.py",
+      "Papers/DeepCrossAttention/tests/test_dca_moment.py",
+      "Papers/DeepCrossAttention/tests/test_dca_reachable.py",
+      "Papers/DeepCrossAttention/tests/test_dca_residual.py",
+      "Papers/DeepCrossAttention/tests/test_dca_risk.py",
+      "Papers/DeepCrossAttention/tests/test_dca_budget.py"
+    ],
+    "source_sha256": {
+      "2502.06785v2.html": "8d0af5026f39c64ea32c1c9e0cfe4b785a6dff551846ac0b6820dd31a5636800",
+      "2502.06785v2.pdf": "594c5b5b017724dd1b0f5969f50a99ec0ca628890591c96fd9d6d1abde23d240"
+    }
+  },
+  {
+    "id": 5,
+    "title": "Hyperloop Transformers",
+    "url": "https://arxiv.org/abs/2604.21254v3",
+    "folder": "Papers/Hyperloop",
+    "lean": [
+      "Papers/Hyperloop/Lean/Hyperloop.lean"
+    ],
+    "pytorch": [
+      "Papers/Hyperloop/pytorch/hyperloop.py"
+    ],
+    "tests": [
+      "Papers/Hyperloop/tests/test_hyperloop.py"
+    ],
+    "source_sha256": {
+      "2604.21254v3.html": "77de7d0a7bc11a3cc438ae9d497031ea2f1f459741c1d0aae36c8d0d9ca93a2a"
+    }
+  },
+  {
+    "id": 6,
+    "title": "Manifold-Constrained Hyper-Connections",
+    "url": "https://arxiv.org/abs/2512.24880v2",
+    "folder": "Papers/MHC",
+    "lean": [
+      "Papers/MHC/Lean/MHC.lean"
+    ],
+    "pytorch": [
+      "Papers/MHC/pytorch/mhc.py"
+    ],
+    "tests": [
+      "Papers/MHC/tests/test_mhc.py"
+    ],
+    "source_sha256": {
+      "2512.24880v2.html": "a61d7ace84101dd54509f407d414d464b1fb298c18c270c14d82d4b506a2640e"
+    }
+  },
+  {
+    "id": 7,
+    "title": "Expanded Hyper-Connections",
+    "url": "https://arxiv.org/abs/2607.14530v1",
+    "folder": "Papers/ExpandedHyperConnections",
+    "lean": [
+      "Papers/ExpandedHyperConnections/Lean/XHC.lean",
+      "Papers/ExpandedHyperConnections/Lean/XHCTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/ExpandedHyperConnections/pytorch/xhc.py",
+      "Papers/ExpandedHyperConnections/pytorch/xhc_theory.py"
+    ],
+    "tests": [
+      "Papers/ExpandedHyperConnections/tests/test_xhc.py",
+      "Papers/ExpandedHyperConnections/tests/test_xhc_theory.py"
+    ],
+    "source_sha256": {
+      "2607.14530v1.html": "d886701438e21bf2fb2f349ff2802cc1402b60730764e6b23959d2ad60c4b8ff"
+    }
+  },
+  {
+    "id": 8,
+    "title": "Ouro",
+    "url": "https://arxiv.org/abs/2510.25741v6",
+    "folder": "Papers/Ouro",
+    "lean": [
+      "Papers/Ouro/Lean/Ouro.lean"
+    ],
+    "pytorch": [
+      "Papers/Ouro/pytorch/ouro.py"
+    ],
+    "tests": [
+      "Papers/Ouro/tests/test_ouro.py"
+    ],
+    "source_sha256": {
+      "2510.25741v6.pdf": "784c584aceddddade17dd0cb1058870a6deee0a800d4ea410c8846aa27325f53"
+    }
+  },
+  {
+    "id": 9,
+    "title": "Huginn",
+    "url": "https://arxiv.org/abs/2502.05171v2",
+    "folder": "Papers/Huginn",
+    "lean": [
+      "Papers/Huginn/Lean/Huginn.lean"
+    ],
+    "pytorch": [
+      "Papers/Huginn/pytorch/huginn.py"
+    ],
+    "tests": [
+      "Papers/Huginn/tests/test_huginn.py"
+    ],
+    "source_sha256": {
+      "2502.05171v2.html": "a04b8e922cd41765b4367979accefe75e965072e96965ccba9158af4c58ea324"
+    }
+  },
+  {
+    "id": 10,
+    "title": "Gated Attention",
+    "url": "https://arxiv.org/abs/2505.06708v1",
+    "folder": "Papers/GatedAttention",
+    "lean": [
+      "Papers/GatedAttention/Lean/GatedAttention.lean"
+    ],
+    "pytorch": [
+      "Papers/GatedAttention/pytorch/gated_attention.py"
+    ],
+    "tests": [
+      "Papers/GatedAttention/tests/test_gated_attention.py"
+    ],
+    "source_sha256": {
+      "2505.06708v1.html": "9fdef4517d0670bf84e886eda2eaeb2c7421ee16245bf7bd6634fafc626f1545"
+    }
+  },
+  {
+    "id": 11,
+    "title": "Peri-LN",
+    "url": "https://arxiv.org/abs/2502.02732v3",
+    "folder": "Papers/PeriLN",
+    "lean": [
+      "Papers/PeriLN/Lean/PeriLN.lean",
+      "Papers/PeriLN/Lean/PeriLNTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/PeriLN/pytorch/periln.py",
+      "Papers/PeriLN/pytorch/periln_theory.py"
+    ],
+    "tests": [
+      "Papers/PeriLN/tests/test_periln.py",
+      "Papers/PeriLN/tests/test_periln_theory.py"
+    ],
+    "source_sha256": {
+      "2502.02732v3.html": "b0954289ee02a884ae872bb6896538541d5c4aafa13bc741fe0078f0a0e87175"
+    }
+  },
+  {
+    "id": 12,
+    "title": "CompleteP",
+    "url": "https://arxiv.org/abs/2505.01618v4",
+    "folder": "Papers/CompleteP",
+    "lean": [
+      "Papers/CompleteP/Lean/CompleteP.lean",
+      "Papers/CompleteP/Lean/CompletePBackward.lean",
+      "Papers/CompleteP/Lean/CompletePEmpirical.lean",
+      "Papers/CompleteP/Lean/CompletePGaussian.lean",
+      "Papers/CompleteP/Lean/CompletePInitialization.lean",
+      "Papers/CompleteP/Lean/CompletePTheory.lean",
+      "Papers/CompleteP/Lean/CompletePVariance.lean",
+      "Papers/CompleteP/Lean/CompletePWidth.lean",
+      "Papers/CompleteP/Lean/CompletePWidthLaws.lean"
+    ],
+    "pytorch": [
+      "Papers/CompleteP/pytorch/completep.py",
+      "Papers/CompleteP/pytorch/completep_theory.py",
+      "Papers/CompleteP/pytorch/completep_width.py"
+    ],
+    "tests": [
+      "Papers/CompleteP/tests/test_completep.py",
+      "Papers/CompleteP/tests/test_completep_theory.py",
+      "Papers/CompleteP/tests/test_completep_width.py"
+    ],
+    "source_sha256": {
+      "2505.01618v4.html": "101861d03a520a4a7659f8fc9b7ea9b0e0aeb05fa2442af34f01d5d5c3fefbf0"
+    }
+  },
+  {
+    "id": 13,
+    "title": "ResFormer",
+    "url": "https://arxiv.org/abs/2410.17897v5",
+    "folder": "Papers/ResFormer",
+    "lean": [
+      "Papers/ResFormer/Lean/ResFormer.lean"
+    ],
+    "pytorch": [
+      "Papers/ResFormer/pytorch/resformer.py"
+    ],
+    "tests": [
+      "Papers/ResFormer/tests/test_resformer.py"
+    ],
+    "source_sha256": {
+      "2410.17897v5.html": "cb574655400f4470ae6df048a4efc7c2a5874844daac3c8b77a62fac2f1bca94"
+    }
+  },
+  {
+    "id": 14,
+    "title": "Hybrid RoPE / NoPE",
+    "url": "https://arxiv.org/abs/2501.18795v2",
+    "folder": "Papers/HybridRoPE",
+    "lean": [
+      "Papers/HybridRoPE/Lean/HybridRoPE.lean"
+    ],
+    "pytorch": [
+      "Papers/HybridRoPE/pytorch/hybrid_rope.py"
+    ],
+    "tests": [
+      "Papers/HybridRoPE/tests/test_hybrid_rope.py"
+    ],
+    "source_sha256": {
+      "2501.18795v2.html": "4714d7e8b96fd436ee581eed039f147b41703368437832c6077a5fd2569c0750"
+    }
+  },
+  {
+    "id": 15,
+    "title": "MuToR",
+    "url": "https://arxiv.org/abs/2505.10518v1",
+    "folder": "Papers/MuToR",
+    "lean": [
+      "Papers/MuToR/Lean/MuToR.lean"
+    ],
+    "pytorch": [
+      "Papers/MuToR/pytorch/mutor.py"
+    ],
+    "tests": [
+      "Papers/MuToR/tests/test_mutor.py"
+    ],
+    "source_sha256": {
+      "2505.10518v1.html": "fef4a709137bb4850b6b184b20d872b9ab5cd39edcadfff953c12c7b270398c6"
+    }
+  },
+  {
+    "id": 16,
+    "title": "NorMuon",
+    "url": "https://arxiv.org/abs/2510.05491v1",
+    "folder": "Papers/NorMuon",
+    "lean": [
+      "Papers/NorMuon/Lean/NorMuon.lean"
+    ],
+    "pytorch": [
+      "Papers/NorMuon/pytorch/normuon.py"
+    ],
+    "tests": [
+      "Papers/NorMuon/tests/test_normuon.py"
+    ],
+    "source_sha256": {
+      "2510.05491v1.html": "c4523302407df5e77daa470c58731008d74e9b6124bfa7b3d61b1c96e2967243"
+    }
+  },
+  {
+    "id": 17,
+    "title": "DeepLook",
+    "url": "https://arxiv.org/abs/2607.22602v2",
+    "folder": "Papers/DeepLook",
+    "lean": [
+      "Papers/DeepLook/Lean/DeepLook.lean"
+    ],
+    "pytorch": [
+      "Papers/DeepLook/pytorch/deeplook.py"
+    ],
+    "tests": [
+      "Papers/DeepLook/tests/test_deeplook.py"
+    ],
+    "source_sha256": {
+      "2607.22602v2.html": "f0c5119b755ee13a451d10d9ceb1aacd10ac8c8d5e44a18a00aa2b0a3f5299bc"
+    }
+  },
+  {
+    "id": 18,
+    "title": "Coconut",
+    "url": "https://arxiv.org/abs/2412.06769v4",
+    "folder": "Papers/Coconut",
+    "lean": [
+      "Papers/Coconut/Lean/Coconut.lean"
+    ],
+    "pytorch": [
+      "Papers/Coconut/pytorch/coconut.py"
+    ],
+    "tests": [
+      "Papers/Coconut/tests/test_coconut.py"
+    ],
+    "source_sha256": {
+      "2412.06769v4.html": "076619a210a99cfb1b47f13853731fef24afd3943b7b96608820400fcb8ad64d"
+    }
+  },
+  {
+    "id": 19,
+    "title": "CODI",
+    "url": "https://arxiv.org/abs/2502.21074v3",
+    "folder": "Papers/CODI",
+    "lean": [
+      "Papers/CODI/Lean/CODI.lean"
+    ],
+    "pytorch": [
+      "Papers/CODI/pytorch/codi.py"
+    ],
+    "tests": [
+      "Papers/CODI/tests/test_codi.py"
+    ],
+    "source_sha256": {
+      "2502.21074v3.html": "7279c46d5f7236dc70007aa7558c509381297dafe8a07b7383d9ad122ff6eef4"
+    }
+  },
+  {
+    "id": 20,
+    "title": "Soft Thinking",
+    "url": "https://arxiv.org/abs/2505.15778v1",
+    "folder": "Papers/SoftThinking",
+    "lean": [
+      "Papers/SoftThinking/Lean/SoftThinking.lean",
+      "Papers/SoftThinking/Lean/SoftThinkingTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/SoftThinking/pytorch/softthinking.py",
+      "Papers/SoftThinking/pytorch/softthinking_theory.py"
+    ],
+    "tests": [
+      "Papers/SoftThinking/tests/test_softthinking.py",
+      "Papers/SoftThinking/tests/test_softthinking_theory.py"
+    ],
+    "source_sha256": {
+      "2505.15778v1.html": "7ae883491d6c316ba9e893a39eb7f072e567e39737437d2f2e24d0948d29177a"
+    }
+  },
+  {
+    "id": 21,
+    "title": "LOTUS",
+    "url": "https://arxiv.org/abs/2606.31779v2",
+    "folder": "Papers/LOTUS",
+    "lean": [
+      "Papers/LOTUS/Lean/Lotus.lean",
+      "Papers/LOTUS/Lean/LotusEntropy.lean"
+    ],
+    "pytorch": [
+      "Papers/LOTUS/pytorch/lotus.py",
+      "Papers/LOTUS/pytorch/lotus_entropy.py"
+    ],
+    "tests": [
+      "Papers/LOTUS/tests/test_lotus.py",
+      "Papers/LOTUS/tests/test_lotus_entropy.py"
+    ],
+    "source_sha256": {
+      "2606.31779v2.html": "a3a5a6ee2ba81773a85d596e1ed9a5a60e834c304f13a4c8a11d2cc8125aa635"
+    }
+  },
+  {
+    "id": 22,
+    "title": "Selective Latent Thinking",
+    "url": "https://arxiv.org/abs/2605.25745v2",
+    "folder": "Papers/SelectiveLatentThinking",
+    "lean": [
+      "Papers/SelectiveLatentThinking/Lean/Selective.lean",
+      "Papers/SelectiveLatentThinking/Lean/SelectiveTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/SelectiveLatentThinking/pytorch/selective.py",
+      "Papers/SelectiveLatentThinking/pytorch/selective_theory.py"
+    ],
+    "tests": [
+      "Papers/SelectiveLatentThinking/tests/test_selective.py",
+      "Papers/SelectiveLatentThinking/tests/test_selective_theory.py"
+    ],
+    "source_sha256": {
+      "2605.25745v2.html": "26eb854c994cd9b6f757c0faf94f439d4ab6b2229efca96d03c7b84e58390dfc"
+    }
+  },
+  {
+    "id": 23,
+    "title": "ALAR",
+    "url": "https://arxiv.org/abs/2606.02871v1",
+    "folder": "Papers/ALAR",
+    "lean": [
+      "Papers/ALAR/Lean/ALAR.lean"
+    ],
+    "pytorch": [
+      "Papers/ALAR/pytorch/alar.py"
+    ],
+    "tests": [
+      "Papers/ALAR/tests/test_alar.py"
+    ],
+    "source_sha256": {
+      "2606.02871v1.html": "3ba858785b967648056a3ed0b9fd8037a4ebdf6cb473ff41fd2cd87b0dbf81b8"
+    }
+  },
+  {
+    "id": 24,
+    "title": "Latent Thoughts Tuning",
+    "url": "https://arxiv.org/abs/2602.10229v2",
+    "folder": "Papers/LatentThoughtsTuning",
+    "lean": [
+      "Papers/LatentThoughtsTuning/Lean/LTTuning.lean",
+      "Papers/LatentThoughtsTuning/Lean/LTTuningTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/LatentThoughtsTuning/pytorch/lttuning.py",
+      "Papers/LatentThoughtsTuning/pytorch/lttuning_theory.py"
+    ],
+    "tests": [
+      "Papers/LatentThoughtsTuning/tests/test_lttuning.py",
+      "Papers/LatentThoughtsTuning/tests/test_lttuning_theory.py"
+    ],
+    "source_sha256": {
+      "2602.10229v2.html": "3e02056dd291d7b6b0e8026b20a7ce6aff645e168445ec8a246a75a4992eb68c"
+    }
+  },
+  {
+    "id": 25,
+    "title": "HRPO",
+    "url": "https://arxiv.org/abs/2505.18454v2",
+    "folder": "Papers/HRPO",
+    "lean": [
+      "Papers/HRPO/Lean/HRPO.lean"
+    ],
+    "pytorch": [
+      "Papers/HRPO/pytorch/hrpo.py"
+    ],
+    "tests": [
+      "Papers/HRPO/tests/test_hrpo.py"
+    ],
+    "source_sha256": {
+      "2505.18454v2.html": "d0ba4524ee670ee25978e631fbb46dd4861a407b39a350fc2f57cfc545acf729"
+    }
+  },
+  {
+    "id": 26,
+    "title": "Dataset Decomposition",
+    "url": "https://arxiv.org/abs/2405.13226v2",
+    "folder": "Papers/DatasetDecomposition",
+    "lean": [
+      "Papers/DatasetDecomposition/Lean/Decomposition.lean",
+      "Papers/DatasetDecomposition/Lean/DecompositionPacking.lean"
+    ],
+    "pytorch": [
+      "Papers/DatasetDecomposition/pytorch/decomposition.py"
+    ],
+    "tests": [
+      "Papers/DatasetDecomposition/tests/test_decomposition.py"
+    ],
+    "source_sha256": {
+      "2405.13226v2.html": "6d98e9c6ebdd637d93d9059ae46612533ef19a5b52d1a1f07333605229f1e01a"
+    }
+  },
+  {
+    "id": 27,
+    "title": "MiniCPM / WSD",
+    "url": "https://arxiv.org/abs/2404.06395v3",
+    "folder": "Papers/MiniCPM",
+    "lean": [
+      "Papers/MiniCPM/Lean/WSD.lean",
+      "Papers/MiniCPM/Lean/WSDQuant.lean"
+    ],
+    "pytorch": [
+      "Papers/MiniCPM/pytorch/wsd.py",
+      "Papers/MiniCPM/pytorch/wsd_quant.py"
+    ],
+    "tests": [
+      "Papers/MiniCPM/tests/test_wsd.py",
+      "Papers/MiniCPM/tests/test_wsd_quant.py"
+    ],
+    "source_sha256": {
+      "2404.06395v3.html": "9039bc48130f742f343effb73903ec292c702c48fb04d12b126d3f59a079e3c0"
+    }
+  },
+  {
+    "id": 28,
+    "title": "Anytime Pretraining",
+    "url": "https://arxiv.org/abs/2602.03702v2",
+    "folder": "Papers/AnytimePretraining",
+    "lean": [
+      "Papers/AnytimePretraining/Lean/Anytime.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeTheory.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeAverage.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeComparableVariance.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeCountableRisk.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeCovarianceUpdate.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeCutoff.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeDimensionLimit.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeDimensionRisk.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeEuclideanLaw.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeFiniteSpectrum.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeFreshSample.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeGaussian.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeGaussianCounterexample.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeGaussianStep.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeGeneralPrediction.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeHilbertSpectrum.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeInfinite.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeIntegerCut.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeOnlineCross.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeOnlineLaw.lean",
+      "Papers/AnytimePretraining/Lean/AnytimePowerBounds.lean",
+      "Papers/AnytimePretraining/Lean/AnytimePowerSplit.lean",
+      "Papers/AnytimePretraining/Lean/AnytimePredictionRisk.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeProjectionCorollary.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeProjectionRisk.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeRateScaling.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeRateTheorem.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeRiskLower.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeSourceCapacity.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeSourceCorollary.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeStreaming.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeUnequalRisk.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeUnequalWindow.lean",
+      "Papers/AnytimePretraining/Lean/AnytimeWindowRisk.lean"
+    ],
+    "pytorch": [
+      "Papers/AnytimePretraining/pytorch/anytime.py",
+      "Papers/AnytimePretraining/pytorch/anytime_spectrum.py",
+      "Papers/AnytimePretraining/pytorch/anytime_theory.py",
+      "Papers/AnytimePretraining/pytorch/anytime_cutoff.py",
+      "Papers/AnytimePretraining/pytorch/anytime_gaussian.py",
+      "Papers/AnytimePretraining/pytorch/anytime_projection.py",
+      "Papers/AnytimePretraining/pytorch/anytime_source.py",
+      "Papers/AnytimePretraining/pytorch/anytime_window.py"
+    ],
+    "tests": [
+      "Papers/AnytimePretraining/tests/test_anytime.py",
+      "Papers/AnytimePretraining/tests/test_anytime_spectrum.py",
+      "Papers/AnytimePretraining/tests/test_anytime_theory.py",
+      "Papers/AnytimePretraining/tests/test_anytime_cutoff.py",
+      "Papers/AnytimePretraining/tests/test_anytime_gaussian.py",
+      "Papers/AnytimePretraining/tests/test_anytime_projection.py",
+      "Papers/AnytimePretraining/tests/test_anytime_source.py",
+      "Papers/AnytimePretraining/tests/test_anytime_window.py"
+    ],
+    "source_sha256": {
+      "2602.03702v2.html": "c71c341b9b133929a48a1de45f998b2a2516478375a89283ce2e48afc2f8ba3c"
+    }
+  },
+  {
+    "id": 29,
+    "title": "Stacking Your Transformers",
+    "url": "https://arxiv.org/abs/2405.15319v2",
+    "folder": "Papers/Stacking",
+    "lean": [
+      "Papers/Stacking/Lean/Stacking.lean",
+      "Papers/Stacking/Lean/StackingTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/Stacking/pytorch/stacking.py",
+      "Papers/Stacking/pytorch/stacking_theory.py"
+    ],
+    "tests": [
+      "Papers/Stacking/tests/test_stacking.py",
+      "Papers/Stacking/tests/test_stacking_theory.py"
+    ],
+    "source_sha256": {
+      "2405.15319v2.html": "0bcd6c8fe15ffc21b9b220bc3daac3d522a72a549c997860149551907ffdb964"
+    }
+  },
+  {
+    "id": 30,
+    "title": "A Bitter Lesson for Data Filtering",
+    "url": "https://arxiv.org/abs/2605.19407v1",
+    "folder": "Papers/DataFiltering",
+    "lean": [
+      "Papers/DataFiltering/Lean/Filtering.lean",
+      "Papers/DataFiltering/Lean/FilteringTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/DataFiltering/pytorch/filtering.py",
+      "Papers/DataFiltering/pytorch/filtering_theory.py"
+    ],
+    "tests": [
+      "Papers/DataFiltering/tests/test_filtering.py",
+      "Papers/DataFiltering/tests/test_filtering_theory.py"
+    ],
+    "source_sha256": {
+      "2605.19407v1.html": "4700ed6c2354f4650be7c5500178bc5b1a6d154095cad6589937d674cb7cf5af"
+    }
+  },
+  {
+    "id": 31,
+    "title": "Synthetic Persona Pretraining",
+    "url": "https://arxiv.org/abs/2608.13482v1",
+    "folder": "Papers/SyntheticPersona",
+    "lean": [
+      "Papers/SyntheticPersona/Lean/Persona.lean"
+    ],
+    "pytorch": [
+      "Papers/SyntheticPersona/pytorch/persona.py"
+    ],
+    "tests": [
+      "Papers/SyntheticPersona/tests/test_persona.py"
+    ],
+    "source_sha256": {
+      "2608.13482v1.html": "da8edfb009527f6157defddba9b8772b4297fc898f78d6ad8ce48d8cb998fc2a"
+    }
+  },
+  {
+    "id": 32,
+    "title": "Understanding Reasoning from Pretraining to Post-Training",
+    "url": "https://arxiv.org/abs/2607.16097v3",
+    "folder": "Papers/ReasoningScaling",
+    "lean": [
+      "Papers/ReasoningScaling/Lean/ReasonScaling.lean",
+      "Papers/ReasoningScaling/Lean/ReasonScalingTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/ReasoningScaling/pytorch/reason_scaling.py",
+      "Papers/ReasoningScaling/pytorch/reason_scaling_theory.py"
+    ],
+    "tests": [
+      "Papers/ReasoningScaling/tests/test_reason_scaling.py",
+      "Papers/ReasoningScaling/tests/test_reason_scaling_theory.py"
+    ],
+    "source_sha256": {
+      "2607.16097v3.pdf": "1a92ccd11d51d0b76b3445aa241787d4283f3385672f0104b18b01fd226e3790"
+    }
+  },
+  {
+    "id": 33,
+    "title": "ALM",
+    "url": "https://arxiv.org/abs/2503.20083v4",
+    "folder": "Papers/ALM",
+    "lean": [
+      "Papers/ALM/Lean/ALM.lean",
+      "Papers/Shared/Lean/AlignedDistillation.lean",
+      "Papers/ALM/Lean/ALMDivergence.lean"
+    ],
+    "pytorch": [
+      "Papers/ALM/pytorch/alm.py"
+    ],
+    "tests": [
+      "Papers/ALM/tests/test_alm.py"
+    ],
+    "source_sha256": {
+      "2503.20083v4.html": "d052136282a28fd593f92b28565ce6b184d14b82d6dac1d2252ce2d9e4903206"
+    }
+  },
+  {
+    "id": 34,
+    "title": "Quagmires in SFT–RL",
+    "url": "https://arxiv.org/abs/2510.01624v1",
+    "folder": "Papers/Quagmires",
+    "lean": [
+      "Papers/Quagmires/Lean/Quagmires.lean",
+      "Papers/Quagmires/Lean/QuagmiresCounting.lean"
+    ],
+    "pytorch": [
+      "Papers/Quagmires/pytorch/quagmires.py"
+    ],
+    "tests": [
+      "Papers/Quagmires/tests/test_quagmires.py"
+    ],
+    "source_sha256": {
+      "2510.01624v1.html": "29d95328570e863c3d5f96457cd0521a9ed33d9a37bdf98f09ed52f5724b5dd1"
+    }
+  },
+  {
+    "id": 35,
+    "title": "REOPOLD",
+    "url": "https://arxiv.org/abs/2603.11137v2",
+    "folder": "Papers/REOPOLD",
+    "lean": [
+      "Papers/REOPOLD/Lean/Reopold.lean",
+      "Papers/REOPOLD/Lean/ReopoldTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/REOPOLD/pytorch/reopold.py",
+      "Papers/REOPOLD/pytorch/reopold_theory.py"
+    ],
+    "tests": [
+      "Papers/REOPOLD/tests/test_reopold.py",
+      "Papers/REOPOLD/tests/test_reopold_theory.py"
+    ],
+    "source_sha256": {
+      "2603.11137v2.html": "09d55f47ed7608736c0c45fc1df129c9dfd5b1444b049d8be324214229a05f87"
+    }
+  },
+  {
+    "id": 36,
+    "title": "OPD²",
+    "url": "https://arxiv.org/abs/2607.15161v1",
+    "folder": "Papers/OPD2",
+    "lean": [
+      "Papers/OPD2/Lean/DeltaDistill.lean",
+      "Papers/Shared/Lean/AlignedDistillation.lean",
+      "Papers/OPD2/Lean/DeltaDistillTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/OPD2/pytorch/opd2.py",
+      "Papers/OPD2/pytorch/opd2_theory.py"
+    ],
+    "tests": [
+      "Papers/OPD2/tests/test_opd2.py",
+      "Papers/OPD2/tests/test_opd2_theory.py"
+    ],
+    "source_sha256": {
+      "2607.15161v1.html": "404a595ab6172a2601e12fbe55a01a5c30d0a7bd190e6fa110418dd31d87e1c6"
+    }
+  },
+  {
+    "id": 37,
+    "title": "DAPO",
+    "url": "https://arxiv.org/abs/2503.14476v2",
+    "folder": "Papers/DAPO",
+    "lean": [
+      "Papers/DAPO/Lean/DAPO.lean"
+    ],
+    "pytorch": [
+      "Papers/DAPO/pytorch/dapo.py"
+    ],
+    "tests": [
+      "Papers/DAPO/tests/test_dapo.py"
+    ],
+    "source_sha256": {
+      "2503.14476v2.html": "9ff01d5839f64b7fe16ebce861b7bc82618fd1790d1f7a4c174f9cacbaf74689"
+    }
+  },
+  {
+    "id": 38,
+    "title": "Self-Distilled RLVR",
+    "url": "https://arxiv.org/abs/2604.03128v2",
+    "folder": "Papers/SelfDistilledRLVR",
+    "lean": [
+      "Papers/SelfDistilledRLVR/Lean/RLSD.lean",
+      "Papers/SelfDistilledRLVR/Lean/RLSDTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/SelfDistilledRLVR/pytorch/rlsd.py",
+      "Papers/SelfDistilledRLVR/pytorch/rlsd_theory.py"
+    ],
+    "tests": [
+      "Papers/SelfDistilledRLVR/tests/test_rlsd.py",
+      "Papers/SelfDistilledRLVR/tests/test_rlsd_theory.py"
+    ],
+    "source_sha256": {
+      "2604.03128v2.html": "a4903aebcf108b824090b6f9b7ace55ef1cd0111564f6a6e551413c56d946b82"
+    }
+  },
+  {
+    "id": 39,
+    "title": "Long-to-Short",
+    "url": "https://arxiv.org/abs/2611.03834v1",
+    "folder": "Papers/LongToShort",
+    "lean": [
+      "Papers/LongToShort/Lean/LongShort.lean",
+      "Papers/LongToShort/Lean/LongShortTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/LongToShort/pytorch/longshort.py",
+      "Papers/LongToShort/pytorch/longshort_theory.py"
+    ],
+    "tests": [
+      "Papers/LongToShort/tests/test_longshort.py",
+      "Papers/LongToShort/tests/test_longshort_theory.py"
+    ],
+    "source_sha256": {
+      "2611.03834v1.html": "4a46686011fde995f9b1402285daebef4947e8bc9d4fe0c62eafee74e45c1aeb"
+    }
+  },
+  {
+    "id": 40,
+    "title": "MIR and SoftQ",
+    "url": "https://arxiv.org/abs/2606.06888v2",
+    "folder": "Papers/MIR",
+    "lean": [
+      "Papers/MIR/Lean/MIR.lean",
+      "Papers/MIR/Lean/MIRTheory.lean",
+      "Papers/MIR/Lean/MIRArgmin.lean",
+      "Papers/MIR/Lean/MIRConcentration.lean",
+      "Papers/MIR/Lean/MIRGram.lean",
+      "Papers/MIR/Lean/MIRKeyGain.lean",
+      "Papers/MIR/Lean/MIRLogistic.lean",
+      "Papers/MIR/Lean/MIRSquareLimit.lean",
+      "Papers/MIR/Lean/MIRValidation.lean",
+      "Papers/MIR/Lean/MIRWeakMask.lean"
+    ],
+    "pytorch": [
+      "Papers/MIR/pytorch/mir.py",
+      "Papers/MIR/pytorch/mir_theory.py",
+      "Papers/MIR/pytorch/mir_argmin.py"
+    ],
+    "tests": [
+      "Papers/MIR/tests/test_mir.py",
+      "Papers/MIR/tests/test_mir_theory.py",
+      "Papers/MIR/tests/test_mir_argmin.py"
+    ],
+    "source_sha256": {
+      "2606.06888v2.html": "8de1535a69c0c979b1c69592bf7693bc55dc057c79caf28222080352eac7c8ef"
+    }
+  },
+  {
+    "id": 41,
+    "title": "Larger Datasets Can Be Repeated More",
+    "url": "https://arxiv.org/abs/2511.13421v2",
+    "folder": "Papers/MultiEpochSGD",
+    "lean": [
+      "Papers/MultiEpochSGD/Lean/MultiEpoch.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochTheory.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochActualLimit.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochActualSuffix.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochAttainment.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochAveragedRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBiasBlock.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBiasDecay.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBiasEdge.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBiasOnePass.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBiasRelative.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBlocks.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBlockScale.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBlockTail.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBoundedOnePass.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochBoundedRV.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochCategoricalComparison.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochCategoricalInverse.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochCategoricalLaws.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochChronology.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochChung.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochCompactDensity.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochCompactProduct.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochCompareOpt.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochConcentration.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochDampedError.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochDecayingLaw.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochDensitySlab.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochDetSmall.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochEpochForcing.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochExact.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochFeasible.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochFluctuation.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochFourthMoment.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochFreshVariance.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochFullRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochGram.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochGramBlock.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochGramFloor.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochHarmonicERM.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochHarmonicExample.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochHarmonicFresh.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochHarmonicMoments.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochHarmonicRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochHorizonSchedule.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochIncremental.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochInfluence.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochInfluenceRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochIntegralMoments.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochIntegralProduct.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochIntegralReplay.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochInverseLog.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochLargeStep.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochLastComparison.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochLastEpoch.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochLeastSquares.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochLocalize.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochMainLaws.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochMatrixContraction.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochMatrixMoments.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochMatrixProduct.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochMGF.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochMinPositive.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochNearOpt.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochNegativeMoments.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochNoiseLaw.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochNoiseless.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochOLSConditional.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochOLSPathRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochOLSResolvent.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochOLSRiskLimit.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochOLSSampling.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochOnePassRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochOptimalRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochPartition.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochPerturbation.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochPiIntegral.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochPowerLaw.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochProducts.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochProxyEnvelope.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochProxyMin.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochProxyRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochRateWindow.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochReference.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochRegression.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochRelativeProduct.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochReplay.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochReplayBias.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochReplayTail.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochRiskContinuity.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochRiskInverse.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochRiskLimit.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSegments.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochShuffle.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochShuffleAge.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochShuffleERM.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochShuffleMoments.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochShuffleRisk.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectral.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralData.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralEnvelope.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralFidelity.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralLowRegime.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralProfiles.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralRate.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralRegimes.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralRiskBounds.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralShape.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSpectralSmall.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochStrongScaling.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochSublevel.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochVarianceBound.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochVarianceFloor.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochVarianceRelative.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochVarianceReplacement.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochVarianceTheorem.lean",
+      "Papers/MultiEpochSGD/Lean/MultiEpochWord.lean"
+    ],
+    "pytorch": [
+      "Papers/MultiEpochSGD/pytorch/multi_epoch.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_exact.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_theory.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_bias.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_categorical.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_chung.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_concentration.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_continuous.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_erm.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_harmonic.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_influence.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_matrices.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_optimal.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_optimum.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_products.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_risk.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_shuffle.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_spectral.py",
+      "Papers/MultiEpochSGD/pytorch/multi_epoch_variance.py"
+    ],
+    "tests": [
+      "Papers/MultiEpochSGD/tests/test_multi_epoch.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_exact.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_theory.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_bias.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_categorical.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_chung.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_concentration.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_continuous.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_erm.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_harmonic.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_influence.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_matrices.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_optimal.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_optimum.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_products.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_risk.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_shuffle.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_spectral.py",
+      "Papers/MultiEpochSGD/tests/test_multi_epoch_variance.py"
+    ],
+    "source_sha256": {
+      "2511.13421v2.html": "f2fc20426a1cd04e0fb1b7e74b8418b32a2b1bb27025ecfce0d25a1b6e28dec5"
+    }
+  },
+  {
+    "id": 42,
+    "title": "AgentAbstain",
+    "url": "https://arxiv.org/abs/2607.10059v2",
+    "folder": "Papers/AgentAbstain",
+    "lean": [
+      "Papers/AgentAbstain/Lean/Abstain.lean",
+      "Papers/AgentAbstain/Lean/AbstainTheory.lean"
+    ],
+    "pytorch": [
+      "Papers/AgentAbstain/pytorch/abstain.py",
+      "Papers/AgentAbstain/pytorch/abstain_theory.py"
+    ],
+    "tests": [
+      "Papers/AgentAbstain/tests/test_abstain.py",
+      "Papers/AgentAbstain/tests/test_abstain_theory.py"
+    ],
+    "source_sha256": {
+      "2607.10059v2.html": "02687b3aa64d153abb542edb4287ac1771b052d6c320fdc00e0d2c35f80b3ada"
+    }
+  }
+]

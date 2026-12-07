@@ -1,0 +1,21 @@
+[project]
+name = "verified-ml-functions"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.6", "numpy>=1.24"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["Papers", "Papers.*"]
+exclude = ["*.tests", "*.Lean"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["Papers", "testing"]
+pythonpath = ["."]
