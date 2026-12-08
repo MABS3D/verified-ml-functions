@@ -1170,5 +1170,27 @@
     "source_sha256": {
       "openreview-3ryTlHkGEr.pdf": "f8220cf1f1a8e13ca94ee942a341e0a27d6bb623269222f6c85a8df77200eeb2"
     }
+  },
+  {
+    "id": 48,
+    "title": "HR-Merge: Model Merging with Headroom-Weighted Residual Refinement",
+    "url": "https://arxiv.org/abs/2611.27377v1",
+    "folder": "Papers/HRMerge",
+    "lean": [
+      "Papers/HRMerge/Lean/Core.lean",
+      "Papers/HRMerge/Lean/Theory.lean",
+      "Papers/HRMerge/Lean/Diagnostics.lean"
+    ],
+    "pytorch": [
+      "Papers/HRMerge/pytorch/merge.py",
+      "Papers/HRMerge/pytorch/diagnostics.py"
+    ],
+    "tests": [
+      "Papers/HRMerge/tests/test_hr_merge.py"
+    ],
+    "source_sha256": {
+      "2611.27377v1.html": "c9774c20390ab45ace8268da454b2064f465744833ee0c3c7881a95596c3e5bd",
+      "2611.27377v1.pdf": "a49215ba0c1026573fac419185f6427bbe8bfea01fbba6400f65c7e195b1f778"
+    }
   }
 ]

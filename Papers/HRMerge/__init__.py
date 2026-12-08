@@ -1,0 +1,1 @@
+"""Headroom-weighted residual refinement."""

@@ -2,7 +2,7 @@
 
 [![Verification](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml/badge.svg)](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml)
 
-This is a collection of small machine learning calculations from 47 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
+This is a collection of small machine learning calculations from 48 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
 
 Start with [Gated Attention](Papers/GatedAttention/README.md). If the input to a sigmoid gate is zero, the gate is one half. Multiplying by that gate must halve the value passing through it. Here is how we checked that idea in two settings.
 
@@ -113,6 +113,7 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | Paper | A calculation you can inspect |
 | --- | --- |
 | [Long-to-Short](Papers/LongToShort/README.md) | Merging weights using curvature |
+| [HR-Merge](Papers/HRMerge/README.md) | Refining a model merge with headroom-weighted residuals |
 | [MIR and SoftQ](Papers/MIR/README.md) | Masking context and counting repeated data |
 | [Larger Datasets Can Be Repeated More](Papers/MultiEpochSGD/README.md) | Reusing examples across SGD epochs |
 | [AgentAbstain](Papers/AgentAbstain/README.md) | Counting success on paired tasks |
