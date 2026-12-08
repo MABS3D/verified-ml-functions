@@ -1265,5 +1265,79 @@
     "source_sha256": {
       "Li_Model_Merging_in_the_Essential_Subspace_CVPR_2026_paper.pdf": "c84e92737e1b08661b801d803e3d8750e56b36380167605cd46096fe54b2d69d"
     }
+  },
+  {
+    "id": 53,
+    "title": "Internal Data Repetition Destroys Language Models",
+    "url": "https://arxiv.org/abs/2606.24998v1",
+    "folder": "Papers/InternalRepetition",
+    "lean": [
+      "Papers/InternalRepetition/Lean/Internal.lean",
+      "Papers/InternalRepetition/Lean/Regression.lean"
+    ],
+    "pytorch": [
+      "Papers/InternalRepetition/pytorch/internal.py"
+    ],
+    "tests": [
+      "Papers/InternalRepetition/tests/test_internal.py"
+    ],
+    "source_sha256": {
+      "2606.24998v1.pdf": "48c0db6837f82547351710c42f3f256630ccb8d7217b0f49aec140584084f58a"
+    }
+  },
+  {
+    "id": 54,
+    "title": "Train Smarter, Not Longer: Memorization-Guided Data Reuse for Efficient LLM Training",
+    "url": "https://arxiv.org/abs/2607.04969v1",
+    "folder": "Papers/MemorizationWindow",
+    "lean": [
+      "Papers/MemorizationWindow/Lean/Window.lean"
+    ],
+    "pytorch": [
+      "Papers/MemorizationWindow/pytorch/window.py"
+    ],
+    "tests": [
+      "Papers/MemorizationWindow/tests/test_window.py"
+    ],
+    "source_sha256": {
+      "2607.04969v1.pdf": "2608d37f95e1ea749789ea7f63e350bf4717f172738e1405439610188950e8f3"
+    }
+  },
+  {
+    "id": 55,
+    "title": "Data Repetition Beats Data Scaling in Long-CoT Supervised Fine-Tuning",
+    "url": "https://arxiv.org/abs/2602.11149v2",
+    "folder": "Papers/LongCoTSFT",
+    "lean": [
+      "Papers/LongCoTSFT/Lean/LongCoT.lean"
+    ],
+    "pytorch": [
+      "Papers/LongCoTSFT/pytorch/long_cot.py"
+    ],
+    "tests": [
+      "Papers/LongCoTSFT/tests/test_long_cot.py"
+    ],
+    "source_sha256": {
+      "2602.11149v2.pdf": "d7559cf934db443cbf6d1e5f1865bd974420d94eaf09ae673353ee12babd9962"
+    }
+  },
+  {
+    "id": 56,
+    "title": "Scaling Past Memorization",
+    "url": "https://arxiv.org/abs/2612.03106v1",
+    "folder": "Papers/ScalingPastMemorization",
+    "lean": [
+      "Papers/ScalingPastMemorization/Lean/Scores.lean",
+      "Papers/ScalingPastMemorization/Lean/Cutoffs.lean"
+    ],
+    "pytorch": [
+      "Papers/ScalingPastMemorization/pytorch/scaling.py"
+    ],
+    "tests": [
+      "Papers/ScalingPastMemorization/tests/test_scaling.py"
+    ],
+    "source_sha256": {
+      "2612.03106v1.pdf": "871deea54509fa1743d7079681b13e8286b802abb2a7a5846f75bd9934036a4a"
+    }
   }
 ]

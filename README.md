@@ -93,6 +93,8 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [A Bitter Lesson for Data Filtering](Papers/DataFiltering/README.md) | Comparing observed filtering runs |
 | [Synthetic Persona Pretraining](Papers/SyntheticPersona/README.md) | Scoring rotated answer choices |
 | [Understanding Reasoning from Pretraining to Post-Training](Papers/ReasoningScaling/README.md) | Reading a fitted reward curve |
+| [Internal Data Repetition](Papers/InternalRepetition/README.md) | Converting repetition damage to compute and deriving the repeated-sample OLS risks |
+| [Train Smarter, Not Longer](Papers/MemorizationWindow/README.md) | Measuring retention and generalization windows for repeated data |
 
 ### Distillation, evaluation and learning from feedback
 
@@ -107,6 +109,8 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [Mechanistic Analysis of Looped LMs](Papers/MechanisticLoops/README.md) | Transporting fixed points around a tied cycle |
 | [Training Language Models via Neural Cellular Automata](Papers/NCA/README.md) | Base-n patch tokens from toroidal automata and gzip-filtered rollouts |
 | [LEAD](Papers/LEAD/README.md) | Scoring rollouts with a teacher updated on the other half |
+| [Long-CoT SFT with Repeated Data](Papers/LongCoTSFT/README.md) | Matching update budgets and measuring termination-conditioned reasoning accuracy |
+| [Scaling Past Memorization](Papers/ScalingPastMemorization/README.md) | Measuring probability gains and scale interactions around knowledge cutoffs |
 
 ### Weight merging, repeated data and abstention
 
