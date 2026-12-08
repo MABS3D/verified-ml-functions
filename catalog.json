@@ -1150,5 +1150,25 @@
     "source_sha256": {
       "openreview-IZqME3ZTLU.pdf": "ce4e95b6553d928a6e8b7aff66b05ae2e2ce425e01d4c08c7482ae72f16dc9a7"
     }
+  },
+  {
+    "id": 47,
+    "title": "Training Language Models via Neural Cellular Automata",
+    "url": "https://arxiv.org/abs/2603.10055v2",
+    "folder": "Papers/NCA",
+    "lean": [
+      "Papers/NCA/Lean/Automata.lean",
+      "Papers/NCA/Lean/Metrics.lean"
+    ],
+    "pytorch": [
+      "Papers/NCA/pytorch/automata.py",
+      "Papers/NCA/pytorch/metrics.py"
+    ],
+    "tests": [
+      "Papers/NCA/tests/test_nca.py"
+    ],
+    "source_sha256": {
+      "openreview-3ryTlHkGEr.pdf": "f8220cf1f1a8e13ca94ee942a341e0a27d6bb623269222f6c85a8df77200eeb2"
+    }
   }
 ]

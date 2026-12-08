@@ -44,3 +44,4 @@ import Papers.GRAM.Proofs
 import Papers.ARB.Proofs
 import Papers.LEAD.Proofs
 import Papers.MechanisticLoops.Proofs
+import Papers.NCA.Proofs

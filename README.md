@@ -2,7 +2,7 @@
 
 [![Verification](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml/badge.svg)](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml)
 
-This is a collection of small machine learning calculations from 46 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
+This is a collection of small machine learning calculations from 47 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
 
 Start with [Gated Attention](Papers/GatedAttention/README.md). If the input to a sigmoid gate is zero, the gate is one half. Multiplying by that gate must halve the value passing through it. Here is how we checked that idea in two settings.
 
@@ -105,6 +105,7 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [DAPO](Papers/DAPO/README.md) | Clipping policy updates and weighting tokens |
 | [Self-Distilled RLVR](Papers/SelfDistilledRLVR/README.md) | Assigning credit to individual tokens |
 | [Mechanistic Analysis of Looped LMs](Papers/MechanisticLoops/README.md) | Transporting fixed points around a tied cycle |
+| [Training Language Models via Neural Cellular Automata](Papers/NCA/README.md) | Base-n patch tokens from toroidal automata and gzip-filtered rollouts |
 | [LEAD](Papers/LEAD/README.md) | Scoring rollouts with a teacher updated on the other half |
 
 ### Weight merging, repeated data and abstention
