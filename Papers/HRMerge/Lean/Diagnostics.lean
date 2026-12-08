@@ -5,6 +5,7 @@ import Mathlib.Data.Matrix.Mul
 /-! Appendix protocols, ablation directions, task-level summaries and exact tests. -/
 
 open scoped BigOperators Matrix
+open MeasureTheory
 
 namespace HRMerge
 noncomputable section
@@ -56,6 +57,13 @@ def totalMergeCost (oneMerge : ℝ) : ℝ := 2 * oneMerge
 def refinementEvaluationCost (strengths : ℕ) (oneEvaluation : ℝ) : ℝ :=
   strengths * oneEvaluation
 
+def mergeAndSelectionCost (strengths : ℕ) (oneMerge oneEvaluation : ℝ) : ℝ :=
+  totalMergeCost oneMerge + refinementEvaluationCost strengths oneEvaluation
+
+theorem fullFineTuneSelectionCost (oneEvaluation : ℝ) :
+    refinementEvaluationCost fineStrengthGrid.length oneEvaluation = 21 * oneEvaluation := by
+  simp [refinementEvaluationCost, fineStrengthGrid]
+
 def incrementalParameterBuffer (parameters : ℕ) : ℕ := parameters
 
 def loraUpdate {m r d : ℕ} (b : Matrix (Fin m) (Fin r) ℝ)
@@ -80,6 +88,19 @@ def singleStageDirection {tasks : ℕ} (merge : MergeOperator W tasks)
   refinementDirection merge weights deltas
 
 def weightAveragingScale (tasks : ℕ) : ℝ := (tasks : ℝ)⁻¹
+
+theorem weightAveraging_eq {tasks : ℕ} (hn : 0 < tasks) (backbone : W) (experts : Fin tasks → W) :
+    stageZero backbone (weightAveragingScale tasks)
+      (baseDirection (fixedMerge (fun _ => 1)) backbone experts) =
+        weightAveragingScale tasks • (∑ t, experts t) := by
+  have hn' : (tasks : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hc : (∑ _t : Fin tasks, backbone) = (tasks : ℝ) • backbone := by
+    rw [← show (∑ _t : Fin tasks, (1 : ℝ)) = tasks by simp, Finset.sum_smul]
+    simp
+  simp only [stageZero, baseDirection, fixedMerge, taskVector, one_smul,
+    Finset.sum_sub_distrib, weightAveragingScale]
+  rw [hc, smul_sub, smul_smul, inv_mul_cancel₀ hn', one_smul]
+  abel
 
 end Ablations
 
@@ -107,6 +128,13 @@ def winsOnly {n : ℕ} (base candidate : Fin n → Bool) : ℕ :=
 
 def lossesOnly {n : ℕ} (base candidate : Fin n → Bool) : ℕ := winsOnly candidate base
 
+/-- Pool sample counts and both discordant counts over the included tasks (Table 10). -/
+def pooledPairedCounts {tasks : ℕ} {n : Fin tasks → ℕ} (included : Finset (Fin tasks))
+    (base candidate : ∀ t, Fin (n t) → Bool) : ℕ × ℕ × ℕ :=
+  (∑ t ∈ included, n t,
+    ∑ t ∈ included, winsOnly (base t) (candidate t),
+    ∑ t ∈ included, lossesOnly (base t) (candidate t))
+
 def correctnessDiscordance (samples wins losses : ℕ) : ℝ :=
   ((wins : ℝ) + losses) / samples
 
@@ -114,6 +142,44 @@ def pairedAccuracyGain (samples wins losses : ℕ) : ℝ :=
   ((wins : ℝ) - losses) / samples
 
 def discordantWinFraction (wins losses : ℕ) : ℝ := (wins : ℝ) / (wins + losses : ℕ)
+
+def correctnessIndicator (b : Bool) : ℝ := if b then 1 else 0
+
+private theorem winsOnly_sum {n : ℕ} (base candidate : Fin n → Bool) :
+    (winsOnly base candidate : ℝ) = ∑ i, correctnessIndicator (candidate i && !base i) := by
+  simp [winsOnly, correctnessIndicator]
+
+theorem pairedAccuracyGain_eq {n : ℕ} (base candidate : Fin n → Bool) :
+    pairedAccuracyGain n (winsOnly base candidate) (lossesOnly base candidate) =
+      mean (fun i => correctnessIndicator (candidate i) - correctnessIndicator (base i)) := by
+  rw [pairedAccuracyGain, lossesOnly, winsOnly_sum, winsOnly_sum, ← Finset.sum_sub_distrib]
+  change (∑ i, _) / (n : ℝ) = (∑ i, _) / (n : ℝ)
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by
+    cases hb : base i <;> cases hc : candidate i <;> norm_num [correctnessIndicator, hb, hc]
+
+/-- Table 10 counts examples with different correctness indicators. -/
+theorem correctnessDiscordance_eq_moment {n : ℕ} (base candidate : Fin n → Bool) :
+    correctnessDiscordance n (winsOnly base candidate) (lossesOnly base candidate) =
+      mean (fun i => (correctnessIndicator (candidate i) - correctnessIndicator (base i)) ^ 2) := by
+  rw [correctnessDiscordance, lossesOnly, winsOnly_sum, winsOnly_sum, ← Finset.sum_add_distrib]
+  change (∑ i, _) / (n : ℝ) = (∑ i, _) / (n : ℝ)
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => by
+    cases hb : base i <;> cases hc : candidate i <;> norm_num [correctnessIndicator, hb, hc]
+
+theorem correctnessDiscordance_le_prediction {n : ℕ} {Y : Type*} [DecidableEq Y]
+    (base candidate truth : Fin n → Y) :
+    let b := fun i => decide (base i = truth i)
+    let c := fun i => decide (candidate i = truth i)
+    correctnessDiscordance n (winsOnly b c) (lossesOnly b c) ≤ empiricalDisagreement base candidate := by
+  dsimp only
+  rw [correctnessDiscordance_eq_moment]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  apply Finset.sum_le_sum
+  intro i _
+  simpa only [correctnessIndicator, decide_eq_true_eq, pairedDifference, correct] using
+    pairedDifference_sq_le (base i) (candidate i) (truth i)
 
 /-- Exact two-sided McNemar p-value, also the exact sign test on positive and negative changes. -/
 def exactTwoSidedBinomial (a b : ℕ) : ℝ :=
@@ -136,6 +202,24 @@ def stratifiedInterval {tasks : ℕ} {n : Fin tasks → ℕ} (expert : Fin tasks
   let center := taskStratifiedGain expert paired
   let radius := criticalValue * stratifiedSE expert paired
   (center - radius, center + radius)
+
+def stratifiedNormalPValue {tasks : ℕ} {n : Fin tasks → ℕ} (expert : Fin tasks → ℝ)
+    (paired : ∀ t, Fin (n t) → ℝ) : Option ℝ :=
+  let se := stratifiedSE expert paired
+  if 0 < se then
+    some (2 * ∫ z in Set.Ioi (|taskStratifiedGain expert paired / se|),
+      Real.exp (-(z ^ 2) / 2) / Real.sqrt (2 * Real.pi))
+  else none
+
+def minimumTaskSampleSize {tasks : ℕ} (n : Fin tasks → ℕ) : Option ℕ :=
+  ((List.finRange tasks).argmin n).map n
+
+/-- Table 16's variance-based diagnostic, in accuracy and expert-normalized points. -/
+def measuredSlackPoints {tasks : ℕ} {n : Fin tasks → ℕ} (expert : Fin tasks → ℝ)
+    (paired : ∀ t, Fin (n t) → ℝ) : ℝ × ℝ :=
+  let logFactor := taskConfidenceLog tasks reportedCandidateCount reportedFailureProbability
+  let perTask := fun t => bernsteinPenalty (n t) (NCA.sampleVariance (paired t)) logFactor
+  (100 * mean perTask, testNormalizedAccuracy expert perTask)
 
 def taskDeltas {tasks : ℕ} (candidate base : Fin tasks → ℝ) : Fin tasks → ℝ :=
   fun t => candidate t - base t
@@ -178,6 +262,10 @@ def spearmanPermutationP {n : ℕ} (x y : Fin n → ℝ)
     (permutations : List (Equiv.Perm (Fin n))) : ℝ :=
   ((permutations.filter fun p => decide (|spearman x y| ≤ |spearman x (y ∘ p)|)).length : ℝ) /
     permutations.length
+
+def meanHeadroomGainCorrelation {cells : ℕ} {tasks : Fin cells → ℕ}
+    (headrooms gains : ∀ cell, Fin (tasks cell) → ℝ) : ℝ :=
+  mean (fun cell => spearman (headrooms cell) (gains cell))
 
 end
 end HRMerge

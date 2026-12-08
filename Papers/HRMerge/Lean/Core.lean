@@ -42,6 +42,14 @@ theorem headroomWeights_sum {n : ℕ} [Nonempty (Fin n)] (c : ℝ) (gaps : Fin n
   · simp only [headroomWeights, if_pos h, ← Finset.mul_sum, Gram.softmax_sum, mul_one]
   · simp [headroomWeights, h]
 
+theorem headroomWeights_mean {n : ℕ} [Nonempty (Fin n)] (c : ℝ) (gaps : Fin n → ℝ) :
+    mean (headroomWeights c gaps) = 1 := by
+  have hn : (n : ℝ) ≠ 0 := by
+    obtain ⟨i⟩ := ‹Nonempty (Fin n)›
+    exact_mod_cast (show n ≠ 0 from (Nat.zero_lt_of_lt i.isLt).ne')
+  change (∑ t, headroomWeights c gaps t) / (n : ℝ) = 1
+  rw [headroomWeights_sum, div_self hn]
+
 theorem headroomWeights_const {n : ℕ} (c value : ℝ) (t : Fin n) :
     headroomWeights c (fun _ : Fin n => value) t = 1 := by
   have hn : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt (Nat.zero_lt_of_lt t.isLt))
@@ -64,8 +72,21 @@ theorem headroomWeights_mono {n : ℕ} (c : ℝ) (gaps : Fin n → ℝ) {i j : F
 def normalizedAccuracy {n : ℕ} (expert actual : Fin n → ℝ) : ℝ :=
   mean (fun t => actual t / expert t)
 
+theorem normalizedAccuracy_sub {n : ℕ} (expert candidate base : Fin n → ℝ) :
+    normalizedAccuracy expert (fun t => candidate t - base t) =
+      normalizedAccuracy expert candidate - normalizedAccuracy expert base := by
+  simp [normalizedAccuracy, ArithmeticResidualBlocks.sampleMean, sub_div, Finset.sum_sub_distrib]
+
+def taskAccuracyPercent (expert actual : ℝ) : ℝ := 100 * actual / expert
+
 def testNormalizedAccuracy {n : ℕ} (expertTest actualTest : Fin n → ℝ) : ℝ :=
   100 * normalizedAccuracy expertTest actualTest
+
+theorem testNormalizedAccuracy_mean {n : ℕ} (expertTest actualTest : Fin n → ℝ) :
+    testNormalizedAccuracy expertTest actualTest =
+      mean (fun t => taskAccuracyPercent (expertTest t) (actualTest t)) := by
+  simp only [testNormalizedAccuracy, normalizedAccuracy, ArithmeticResidualBlocks.sampleMean,
+    taskAccuracyPercent, mul_div_assoc, ← Finset.mul_sum]
 
 def selectStrength (score : ℝ → ℝ) (grid : List ℝ) : ℝ :=
   ((0 :: grid).argmax score).getD 0
@@ -87,6 +108,18 @@ theorem selectStrength_spec (score : ℝ → ℝ) (grid : List ℝ) :
 theorem selectStrength_no_worse (score : ℝ → ℝ) (grid : List ℝ) :
     score 0 ≤ score (selectStrength score grid) :=
   (selectStrength_spec score grid).2 _ (by simp)
+
+/-- Appendix B.1's conversion from accuracy ratios to percentages preserves selection. -/
+theorem selectStrength_scale (score : ℝ → ℝ) (grid : List ℝ) {scale : ℝ} (hscale : 0 < scale) :
+    selectStrength (fun a => scale * score a) grid = selectStrength score grid := by
+  obtain ⟨hm, hmax, hfirst⟩ := List.argmax_eq_some_iff.mp (strengthArgmax score grid)
+  have harg : (0 :: grid).argmax (fun a => scale * score a) = some (selectStrength score grid) := by
+    refine List.argmax_eq_some_iff.mpr ⟨hm, ?_, ?_⟩
+    · intro a ha
+      exact mul_le_mul_of_nonneg_left (hmax a ha) hscale.le
+    · intro a ha hs
+      exact hfirst a ha (le_of_mul_le_mul_left hs hscale)
+  exact Option.some.inj ((strengthArgmax (fun a => scale * score a) grid).symm.trans harg)
 
 /-- Candidate zero appears first, so ties with the base choose zero. -/
 theorem selectStrength_zero (score : ℝ → ℝ) (grid : List ℝ)
@@ -137,6 +170,15 @@ def temperatureGrid : List ℝ :=
 
 def arithmeticScaleGrid : List ℝ :=
   (List.range 30).map (fun i => ((i : ℝ) + 1) / 30)
+
+/-- Stage zero uses the base method's own criterion and scale grid. -/
+def selectBaseScale (score : ℝ → ℝ) (grid : List ℝ) : Option ℝ := grid.argmax score
+
+theorem selectBaseScale_spec (score : ℝ → ℝ) (grid : List ℝ) {scale : ℝ}
+    (h : selectBaseScale score grid = some scale) :
+    scale ∈ grid ∧ ∀ a ∈ grid, score a ≤ score scale := by
+  obtain ⟨hm, hmax, _⟩ := List.argmax_eq_some_iff.mp h
+  exact ⟨hm, hmax⟩
 
 def chooseTemperature (temperatures strengths : List ℝ) (margin baseline : ℝ)
     (score : ℝ → ℝ → ℝ) : Option ℝ := do
@@ -235,6 +277,22 @@ def topMask {d : ℕ} (values : Fin d → ℝ) (count : ℕ) (i : Fin d) : ℝ :
 
 def patchedModel {d : ℕ} (base values : Fin d → ℝ) (count : ℕ) : Fin d → ℝ :=
   fun i => base i + topMask values count i * values i
+
+theorem patchedModel_full {d : ℕ} (base values : Fin d → ℝ) :
+    patchedModel base values d = base + values := by
+  have hfull : topCoordinates values d =
+      (List.finRange d).mergeSort (fun i j => decide (|values j| ≤ |values i|)) := by
+    unfold topCoordinates
+    exact List.take_of_length_le (by simp)
+  funext i
+  simp [patchedModel, topMask, hfull]
+
+theorem fullResidualPatch_recovers {d : ℕ} (backbone expert direction : Fin d → ℝ) (α₀ : ℝ) :
+    patchedModel (stageZero backbone α₀ direction) (residual (taskVector backbone expert) α₀ direction) d =
+      expert := by
+  rw [patchedModel_full]
+  unfold stageZero residual taskVector
+  abel
 
 def patchInterference {d n : ℕ} (base : Fin d → ℝ) (residuals : Fin n → Fin d → ℝ)
     (validate : (Fin d → ℝ) → Fin n → ℝ) (count : ℕ) (source target : Fin n) : ℝ :=
