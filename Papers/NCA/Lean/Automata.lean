@@ -35,7 +35,15 @@ structure Rule (n channels hidden : ℕ) where
   outputWeight : Fin n → Fin hidden → ℝ
   outputBias : Fin n → ℝ
 
+abbrev PaperGrid := Grid 10 12 12
+abbrev PaperRule := Rule 10 4 16
+
+def paperContextLimit : ℕ := 2048
+def paperMinimumRatio : ℚ := 1 / 2
+
 noncomputable section
+
+def paperTemperature : ℝ := 1 / 1000
 
 def convFeatures {n rows cols channels hidden : ℕ} (rule : Rule n channels hidden)
     (grid : Grid n rows cols) (i : Position rows cols) (channel : Fin channels) : ℝ :=
@@ -90,6 +98,17 @@ theorem initialProbability_sum {n rows cols : ℕ} (hn : 0 < n) :
   classical
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
   simp [initialProbability, Fintype.card_prod, nsmul_eq_mul, one_div, inv_pow, hn']
+
+/-- The uniform initial mass times the conditional transitions along a fixed-rule trajectory. -/
+def trajectoryProbability {n rows cols channels hidden steps : ℕ}
+    (rule : Rule n channels hidden) (τ : ℝ) (states : Fin (steps + 1) → Grid n rows cols) : ℝ :=
+  initialProbability (states 0) *
+    ∏ t : Fin steps, gridProbability rule τ (states t.castSucc) (states t.succ)
+
+theorem trajectoryProbability_zero {n rows cols channels hidden : ℕ}
+    (rule : Rule n channels hidden) (τ : ℝ) (states : Fin 1 → Grid n rows cols) :
+    trajectoryProbability rule τ states = initialProbability (states 0) := by
+  simp [trajectoryProbability]
 
 /-- Draws are indexed by the step and cell so every cell sees the same previous grid. -/
 abbrev Draw (n rows cols : ℕ) := ℕ → Position rows cols → (Fin n → ℝ) → Fin n
@@ -177,18 +196,64 @@ def tokenize {n patchSize patchRows patchCols : ℕ}
   | nil => simp [tokenize]
   | cons g gs ih => simp [tokenize, Nat.add_mul, Nat.add_comm]
 
+def frameGrid {n patchSize patchRows patchCols : ℕ}
+    (grid : Grid n (patchRows * patchSize) (patchCols * patchSize)) : List ℕ :=
+  let vocab := n ^ (patchSize * patchSize)
+  vocab :: (gridTokens grid ++ [vocab + 1])
+
+@[simp] theorem frameGrid_length {n patchSize patchRows patchCols : ℕ}
+    (grid : Grid n (patchRows * patchSize) (patchCols * patchSize)) :
+    (frameGrid grid).length = patchRows * patchCols + 2 := by
+  simp [frameGrid, Nat.add_assoc]
+
 /-- Section 3.1's framed sequence, with the two special IDs following the patch vocabulary. -/
 def framedTokens {n patchSize patchRows patchCols : ℕ}
     (grids : List (Grid n (patchRows * patchSize) (patchCols * patchSize)))
-    (limit : ℕ := 2048) : List ℕ :=
-  let vocab := n ^ (patchSize * patchSize)
-  (grids.flatMap fun grid => vocab :: (gridTokens grid ++ [vocab + 1])).take limit
+    (limit : ℕ := paperContextLimit) : List ℕ :=
+  (grids.flatMap frameGrid).take limit
+
+theorem framedTokens_length {n patchSize patchRows patchCols : ℕ}
+    (grids : List (Grid n (patchRows * patchSize) (patchCols * patchSize))) (limit : ℕ) :
+    (framedTokens grids limit).length =
+      min limit (grids.length * (patchRows * patchCols + 2)) := by
+  simp [framedTokens]
+
+theorem paperGridTokens_length (grid : PaperGrid) :
+    (gridTokens (patchSize := 2) (patchRows := 6) (patchCols := 6) grid).length = 36 := by
+  simp
+
+theorem paperPatchVocabulary : (10 : ℕ) ^ (2 ^ 2) = 10000 := by decide
+
+def reportedFiniteCompressionBands : List (ℚ × ℚ) :=
+  [(1 / 5, 3 / 10), (3 / 10, 2 / 5), (2 / 5, paperMinimumRatio)]
+
+def reportedAlphabetSizes : Finset ℕ := {2, 10, 15}
 
 def compressionRatio (raw compressed : List UInt8) : ℚ :=
   (compressed.length : ℚ) / raw.length
 
 def compressionPercent (raw compressed : List UInt8) : ℚ :=
   100 * compressionRatio raw compressed
+
+theorem compressionRatio_mem {raw compressed : List UInt8} (hraw : 0 < raw.length)
+    (hcompressed : 0 < compressed.length) (hsize : compressed.length ≤ raw.length) :
+    compressionRatio raw compressed ∈ Set.Ioc (0 : ℚ) 1 := by
+  have hr : (0 : ℚ) < raw.length := by exact_mod_cast hraw
+  exact ⟨div_pos (by exact_mod_cast hcompressed) hr,
+    (div_le_iff₀ hr).2 (by simpa only [one_mul] using
+      (show (compressed.length : ℚ) ≤ raw.length by exact_mod_cast hsize))⟩
+
+theorem compressionRatio_gt_one {raw compressed : List UInt8} (hraw : 0 < raw.length) :
+    1 < compressionRatio raw compressed ↔ raw.length < compressed.length := by
+  have hr : (0 : ℚ) < raw.length := by exact_mod_cast hraw
+  rw [compressionRatio, lt_div_iff₀ hr, one_mul]
+  exact Nat.cast_lt
+
+theorem paperCompressionThreshold (raw compressed : List UInt8) :
+    paperMinimumRatio < compressionRatio raw compressed ↔
+      50 < compressionPercent raw compressed := by
+  unfold paperMinimumRatio compressionPercent
+  constructor <;> intro h <;> linarith
 
 structure Trial (n rows cols channels hidden : ℕ) where
   rule : Rule n channels hidden
@@ -206,6 +271,14 @@ def firstAccepted {X : Type*} (score : X → ℚ) (threshold : ℚ) (trials : Li
 theorem firstAccepted_above {X : Type*} (score : X → ℚ) (threshold : ℚ) (trials : List X)
     (x : X) (h : firstAccepted score threshold trials = some x) : threshold < score x :=
   of_decide_eq_true (List.find?_some (p := fun y : X => decide (threshold < score y)) h)
+
+theorem firstAccepted_iff {X : Type*} (score : X → ℚ) (threshold : ℚ) (trials : List X)
+    (x : X) :
+    firstAccepted score threshold trials = some x ↔
+      threshold < score x ∧ ∃ before after, trials = before ++ x :: after ∧
+        ∀ prior ∈ before, score prior ≤ threshold := by
+  rw [firstAccepted, List.find?_eq_some_iff_append]
+  simp [not_lt]
 
 /-- Algorithm 1 on a supplied stream of trial draws. Serialization and gzip are byte oracles. -/
 noncomputable def sampleComplexNCA {n p pr pc channels hidden : ℕ} (τ : ℝ) (steps : ℕ)
