@@ -1114,5 +1114,23 @@
     "source_sha256": {
       "4fd89be026cf6b9b5198f54558e125b220c79528c2b436d484e1508a7b50ed7d.pdf": "4fd89be026cf6b9b5198f54558e125b220c79528c2b436d484e1508a7b50ed7d"
     }
+  },
+  {
+    "id": 45,
+    "title": "Teach Me After You Learn It: Lookahead Self-Distillation for RLVR",
+    "url": "https://arxiv.org/abs/2610.18256v1",
+    "folder": "Papers/LEAD",
+    "lean": [
+      "Papers/LEAD/Lean/LEAD.lean"
+    ],
+    "pytorch": [
+      "Papers/LEAD/pytorch/lead.py"
+    ],
+    "tests": [
+      "Papers/LEAD/tests/test_lead.py"
+    ],
+    "source_sha256": {
+      "2610.18256v1.html": "6ad3829361ee76be7ea16d43f1971a3080b309a9816b93bd3ecc2089478337cf"
+    }
   }
 ]
