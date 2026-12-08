@@ -46,3 +46,7 @@ import Papers.LEAD.Proofs
 import Papers.MechanisticLoops.Proofs
 import Papers.NCA.Proofs
 import Papers.HRMerge.Proofs
+import Papers.RecoveryMerge.Proofs
+import Papers.TaskVectorSubspace.Proofs
+import Papers.HeterogeneousMerge.Proofs
+import Papers.EssentialSubspace.Proofs

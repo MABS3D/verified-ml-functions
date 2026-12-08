@@ -114,6 +114,10 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | --- | --- |
 | [Long-to-Short](Papers/LongToShort/README.md) | Merging weights using curvature |
 | [HR-Merge](Papers/HRMerge/README.md) | Refining a model merge with headroom-weighted residuals |
+| [RaTW and ReForge++](Papers/RecoveryMerge/README.md) | Reweighting expert updates by observed recovery opportunities |
+| [Task-Vector Subspace and S-RandOpt](Papers/TaskVectorSubspace/README.md) | Measuring and sampling updates outside the task-vector subspace |
+| [Heterogeneous LLM Merging](Papers/HeterogeneousMerge/README.md) | Expanding and truncating checkpoints before interpolation |
+| [Essential Subspace Merging](Papers/EssentialSubspace/README.md) | Using activation shifts and polar factors to merge task matrices |
 | [MIR and SoftQ](Papers/MIR/README.md) | Masking context and counting repeated data |
 | [Larger Datasets Can Be Repeated More](Papers/MultiEpochSGD/README.md) | Reusing examples across SGD epochs |
 | [AgentAbstain](Papers/AgentAbstain/README.md) | Counting success on paired tasks |

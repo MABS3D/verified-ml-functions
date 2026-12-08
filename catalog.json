@@ -1192,5 +1192,78 @@
       "2611.27377v1.html": "c9774c20390ab45ace8268da454b2064f465744833ee0c3c7881a95596c3e5bd",
       "2611.27377v1.pdf": "a49215ba0c1026573fac419185f6427bbe8bfea01fbba6400f65c7e195b1f778"
     }
+  },
+  {
+    "id": 49,
+    "title": "Large-scale Model Merging via Recovery-aware Task Weighting",
+    "url": "https://arxiv.org/abs/2611.33315v2",
+    "folder": "Papers/RecoveryMerge",
+    "lean": [
+      "Papers/RecoveryMerge/Lean/Ratw.lean",
+      "Papers/RecoveryMerge/Lean/Recon.lean"
+    ],
+    "pytorch": [
+      "Papers/RecoveryMerge/pytorch/recovery.py"
+    ],
+    "tests": [
+      "Papers/RecoveryMerge/tests/test_recovery.py"
+    ],
+    "source_sha256": {
+      "2611.33315v2.pdf": "c7a15c2f7b752d494f84bf7905e1e2836e4e3d54c21c1a95759093953882cb6b"
+    }
+  },
+  {
+    "id": 50,
+    "title": "A Broader Look at Model Merging: Rethinking Implicit Regularization Induced by Task Arithmetic",
+    "url": "https://arxiv.org/abs/2610.07990v1",
+    "folder": "Papers/TaskVectorSubspace",
+    "lean": [
+      "Papers/TaskVectorSubspace/Lean/Subspace.lean"
+    ],
+    "pytorch": [
+      "Papers/TaskVectorSubspace/pytorch/subspace.py"
+    ],
+    "tests": [
+      "Papers/TaskVectorSubspace/tests/test_subspace.py"
+    ],
+    "source_sha256": {
+      "2610.07990v1.pdf": "d475321ac77a0900c66043767ff6365bfd93974b4c03e08ad6b36749961230f9"
+    }
+  },
+  {
+    "id": 51,
+    "title": "Rethinking Heterogeneous LLM Merging: A Weighted Model Averaging Perspective",
+    "url": "https://arxiv.org/abs/2607.18026v1",
+    "folder": "Papers/HeterogeneousMerge",
+    "lean": [
+      "Papers/HeterogeneousMerge/Lean/Heterogeneous.lean"
+    ],
+    "pytorch": [
+      "Papers/HeterogeneousMerge/pytorch/heterogeneous.py"
+    ],
+    "tests": [
+      "Papers/HeterogeneousMerge/tests/test_heterogeneous.py"
+    ],
+    "source_sha256": {
+      "2607.18026v1.pdf": "1c6c0c6802655dd8acb98470b84dc989897b6a35f03c9af75a7dd752366f2b80"
+    }
+  },
+  {
+    "id": 52,
+    "title": "Model Merging in the Essential Subspace",
+    "url": "https://openaccess.thecvf.com/content/CVPR2026/papers/Li_Model_Merging_in_the_Essential_Subspace_CVPR_2026_paper.pdf",
+    "folder": "Papers/EssentialSubspace",
+    "lean": [
+      "Papers/EssentialSubspace/Lean/Essential.lean"
+    ],
+    "pytorch": [
+      "Papers/EssentialSubspace/pytorch/essential.py"
+    ],
+    "tests": [
+      "Papers/EssentialSubspace/tests/test_essential.py"
+    ],
+    "source_sha256": {
+      "Li_Model_Merging_in_the_Essential_Subspace_CVPR_2026_paper.pdf": "c84e92737e1b08661b801d803e3d8750e56b36380167605cd46096fe54b2d69d"
+    }
   }
 ]

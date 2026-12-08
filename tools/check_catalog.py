@@ -44,7 +44,9 @@ def main():
         arxiv = re.fullmatch(r"https://arxiv\.org/abs/\d{4}\.\d{4,5}v\d+", c["url"])
         pdf = re.fullmatch(r"https://[a-zA-Z0-9.-]+/(?:[^?#]*/)?([a-f0-9]{64})\.pdf", c["url"])
         pinned_pdf = pdf and c["source_sha256"].get(pdf[1] + ".pdf") == pdf[1]
-        require(arxiv or pinned_pdf, f"Source needs an arXiv version or matching PDF digest for {folder}")
+        cvf = re.fullmatch(r"https://openaccess\.thecvf\.com/content/CVPR\d{4}/papers/(\w+\.pdf)", c["url"])
+        pinned_cvf = cvf and re.fullmatch(r"[a-f0-9]{64}", c["source_sha256"].get(cvf[1], ""))
+        require(arxiv or pinned_pdf or pinned_cvf, f"Source needs a version or pinned PDF digest for {folder}")
         require(f"({folder}/README.md)" in root_text, f"Missing paper guide for {folder}")
         require(c["url"] in contents(folder + "/README.md"), f"Paper link missing from {folder}")
         check_links(folder + "/README.md")
