@@ -4,15 +4,21 @@ import math
 import torch
 
 
-def diffusion_schedule(beta):
-    """Return alpha, cumulative alpha, and the coefficients printed in Appendix A."""
+def diffusion_schedule(beta, *, convention="algorithm"):
+    """Return α, cumulative α, a, b and reverse noise variance for the selected convention."""
     if beta.ndim != 1 or not beta.numel() or not ((beta > 0) & (beta < 1)).all():
         raise ValueError("Provide a nonempty vector of diffusion beta values in (0,1).")
     alpha = 1 - beta
     cumulative = alpha.cumprod(dim=0)
     previous = torch.cat((beta.new_ones(1), cumulative[:-1]))
-    a = (1 - beta / (1 - cumulative).sqrt()) / alpha.sqrt()
-    b = (beta / alpha).sqrt()
+    if convention == "algorithm":
+        a = alpha.rsqrt()
+        b = a * beta / (1 - cumulative).sqrt()
+    elif convention == "appendix":
+        a = (1 - beta / (1 - cumulative).sqrt()) / alpha.sqrt()
+        b = (beta / alpha).sqrt()
+    else:
+        raise ValueError("Select the algorithm or appendix parameterization.")
     noise = (1 - previous) / (1 - cumulative) * beta
     return alpha, cumulative, a, b, noise
 
@@ -20,6 +26,11 @@ def diffusion_schedule(beta):
 def forward_step(state, noise, alpha):
     alpha = torch.as_tensor(alpha, dtype=state.dtype, device=state.device)
     return alpha.sqrt() * state + (1 - alpha).sqrt() * noise
+
+
+def section_one_noise_variance(beta, previous_alpha, cumulative):
+    """Literal stochastic variance as printed in §1.1."""
+    return beta * (1 - previous_alpha) / (1 - cumulative)
 
 
 def reverse_step(state, epsilon, noise, a, b):
@@ -64,21 +75,28 @@ def fisher_gauss_newton(jacobians):
     return (jacobians.mT @ jacobians).mean(dim=0)
 
 
-def ridge_solve_covariance(fisher, queries, regularization):
+def _whitened_jacobian(fisher, queries, regularization):
     if (fisher.ndim != 2 or fisher.shape[0] != fisher.shape[1] or queries.shape[-1] != fisher.shape[-1]
             or not math.isfinite(regularization) or regularization <= 0):
         raise ValueError("Provide matching Fisher precision, query Jacobians and positive damping.")
     identity = torch.eye(fisher.shape[0], dtype=fisher.dtype, device=fisher.device)
     factor = torch.linalg.cholesky(fisher + regularization * identity)
-    approximate = torch.linalg.solve_triangular(factor, queries.mT, upper=False)
+    return torch.linalg.solve_triangular(factor, queries.mT, upper=False)
+
+
+def ridge_solve_covariance(fisher, queries, regularization):
+    approximate = _whitened_jacobian(fisher, queries, regularization)
     return approximate.mT @ approximate
 
 
 def fisher_trace_scores(fisher, queries, regularization, *, a=None, b=None):
-    covariance = ridge_solve_covariance(fisher, queries, regularization)
+    traces = _whitened_jacobian(fisher, queries, regularization).square().sum(dim=(-2, -1))
     if a is None and b is None:
-        return covariance.diagonal(dim1=-2, dim2=-1).sum(dim=-1)
-    return propagated_covariance(covariance, a, b).diagonal().sum()
+        return traces
+    if a is None or b is None or a.ndim != 1 or a.shape != b.shape or traces.shape != a.shape or not len(a):
+        raise ValueError("Provide a trace and two coefficients per diffusion step.")
+    earlier = torch.cat((a.new_ones(1), a.cumprod(0)[:-1]))
+    return ((earlier * b).square() * traces).sum()
 
 
 def flare_score(denoise, parameters, calibration, calibration_times, trajectory, a, b, regularization,
@@ -92,6 +110,93 @@ def flare_score(denoise, parameters, calibration, calibration_times, trajectory,
     query = torch.stack([denoiser_jacobian(denoise, parameters, x, t, indices=indices)
                          for t, x in enumerate(trajectory)])
     return fisher_trace_scores(fisher_gauss_newton(train), query, regularization, a=a, b=b), indices
+
+
+def flare_sample_and_score(denoise, parameters, calibration, calibration_times, terminal, beta, regularization,
+                           *, count, generator=None):
+    """Execute the deterministic reference trajectory and randomized trace from Algorithm 1."""
+    _, _, a, b, _ = diffusion_schedule(beta)
+    states = fixed_noise_trajectory(lambda x, t: denoise(parameters, x, t), terminal,
+                                    terminal.new_zeros((len(beta), *terminal.shape)), a, b)
+    score, indices = flare_score(denoise, parameters, calibration, calibration_times, states[1:], a, b,
+                                 regularization, count=count, generator=generator)
+    return states[0], score, indices
+
+
+def fisher_vector_product(denoise, parameters, calibration, times, direction, *, damping=0.0):
+    """Apply the GGN as a mean of VJP(JVP(v)), without constructing the Jacobian."""
+    if len(calibration) != len(times) or not len(calibration) or direction.shape != parameters.shape:
+        raise ValueError("Provide calibration pairs and one parameter-direction vector.")
+    product = torch.zeros_like(direction)
+    for state, time in zip(calibration, times):
+        def at_state(value):
+            return denoise(value, state, time)
+
+        _, tangent = torch.func.jvp(at_state, (parameters,), (direction,))
+        _, transpose = torch.func.vjp(at_state, parameters)
+        product = product + transpose(tangent)[0]
+    return product / len(calibration) + damping * direction
+
+
+def conjugate_gradient(apply_precision, rhs, *, tolerance=1e-8, max_iterations=None):
+    """Solve a positive-definite precision system; convergence is checked by residual norm."""
+    if rhs.ndim != 1 or not rhs.numel() or not 0 < tolerance < 1:
+        raise ValueError("Provide a nonempty right-hand side and a relative tolerance in (0,1).")
+    iterations = 2 * rhs.numel() if max_iterations is None else max_iterations
+    if iterations < 1:
+        raise ValueError("The solve requires at least one iteration.")
+    state = torch.zeros_like(rhs)
+    residual = direction = rhs
+    squared = residual @ residual
+    threshold = tolerance**2 * squared
+    if squared == 0:
+        return state
+    for _ in range(iterations):
+        image = apply_precision(direction)
+        curvature = direction @ image
+        if not (curvature.isfinite() and curvature > 0):
+            raise torch.linalg.LinAlgError("The precision operator must be positive definite.")
+        step = squared / curvature
+        state = state + step * direction
+        residual = residual - step * image
+        current = residual @ residual
+        if current <= threshold:
+            return state
+        direction = residual + (current / squared) * direction
+        squared = current
+    raise torch.linalg.LinAlgError("The precision solve did not reach the requested tolerance.")
+
+
+def trace_with_precision_operator(query, operator, *, tolerance=1e-8, max_iterations=None):
+    if query.ndim != 2 or not query.numel():
+        raise ValueError("Provide output-by-parameter Jacobian rows.")
+    return torch.stack([row @ conjugate_gradient(operator, row, tolerance=tolerance, max_iterations=max_iterations)
+                        for row in query]).sum()
+
+
+def spectral_jvp_innovation(denoise, parameters, state, time, eigenvalues, eigenvectors, coefficient=1.0):
+    """Low-rank covariance projection using only JVPs, with eigenvectors in columns."""
+    if eigenvalues.ndim != 1 or not eigenvalues.numel() or eigenvectors.shape != (parameters.numel(), len(eigenvalues)):
+        raise ValueError("Supply the eigenvalues and parameter-space eigenvectors.")
+    tangent = torch.stack([torch.func.jvp(lambda p: denoise(p, state, time).flatten(),
+                                          (parameters,), (vector,))[1]
+                           for vector in eigenvectors.unbind(-1)], dim=-1)
+    return coefficient**2 * (tangent * eigenvalues) @ tangent.mT
+
+
+def subspace_diagnostics(design, query):
+    """Appendix B condition number, leverage coherence and alignment energies."""
+    if design.ndim != 2 or query.ndim != 2 or design.shape[0] != query.shape[0] or not design.numel():
+        raise ValueError("Match the row spaces of the regression design and target.")
+    left, singular, _ = torch.linalg.svd(design, full_matrices=False)
+    rank = int(torch.linalg.matrix_rank(design))
+    if not rank:
+        raise ValueError("The design must have positive rank.")
+    basis = left[:, :rank]
+    projected = basis.mT @ query
+    residual = query - basis @ projected
+    return (singular[0] / singular[rank - 1], basis.square().sum(-1).amax(),
+            projected.square().sum(), residual.square().sum())
 
 
 def propagated_covariance(local, a, b):
@@ -130,6 +235,29 @@ def total_covariance(conditional_covariance, conditional_means):
     return conditional_covariance.mean(dim=0) + cross_covariance(conditional_means, conditional_means, correction=0)
 
 
+def monte_carlo_cross_term(denoise, center, terminal, noise, a, b, precision, standard_draws):
+    """Appendix G covariance diagonals using the same fixed noise on all posterior paths."""
+    if (center.ndim != 1 or standard_draws.ndim != 2 or standard_draws.shape[1:] != center.shape
+            or len(standard_draws) < 2 or precision.shape != (center.numel(),) * 2):
+        raise ValueError("Provide a parameter center, its positive-definite precision, and at least two draws.")
+    factor = torch.linalg.cholesky(precision)
+    offsets = torch.linalg.solve_triangular(factor.mT, standard_draws.mT, upper=True).mT
+
+    def trajectory(parameters):
+        return fixed_noise_trajectory(lambda x, t: denoise(parameters, x, t), terminal, noise, a, b)[1:]
+
+    shared = trajectory(center)
+    jacobians = torch.stack([denoiser_jacobian(denoise, center, x, t) for t, x in enumerate(shared)])
+    whitened = torch.linalg.solve_triangular(factor, jacobians.mT, upper=False)
+    marginal = whitened.square().sum(dim=-2)
+    sample_states = torch.stack([trajectory(center + offset).reshape(len(a), -1) for offset in offsets])
+    linearized = torch.einsum("tdp,sp->std", jacobians, offsets)
+    sample_states = sample_states - sample_states.mean(dim=0)
+    linearized = linearized - linearized.mean(dim=0)
+    cross = (sample_states * linearized).sum(dim=0) / (len(offsets) - 1)
+    return marginal, cross
+
+
 def exact_propagation(state_covariance, innovation_covariance, cross, a, b):
     return a**2 * state_covariance + b**2 * innovation_covariance - a*b * (cross + cross.mT)
 
@@ -161,6 +289,28 @@ def compare_cross_term(a, b, marginal, estimated_cross):
         with_cross = a[t].square() * with_cross + local - 2 * a[t] * b[t] * estimated_cross[t]
     u0, u1 = without.sum(), with_cross.sum()
     return u0, u1, (u1 - u0) / u0
+
+
+def noninferiority_statistic(relative, threshold):
+    if relative.ndim != 1 or relative.numel() < 2:
+        raise ValueError("At least two independent relative effects are required.")
+    standard_error = relative.std(correction=1) / math.sqrt(len(relative))
+    if standard_error == 0:
+        raise ValueError("The t statistic needs nonzero variance.")
+    return (relative.mean() - threshold) / standard_error, len(relative) - 1
+
+
+def discriminator_accuracy(prediction, labels):
+    if prediction.shape != labels.shape or not prediction.numel():
+        raise ValueError("Supply aligned discriminator predictions and labels.")
+    return (prediction == labels).to(torch.float64).mean()
+
+
+def strict_ranking_auc(positive, negative):
+    if positive.ndim != 1 or negative.ndim != 1 or not positive.numel() or not negative.numel():
+        raise ValueError("Supply a nonempty score vector for each class.")
+    ordered = negative.sort().values.contiguous()
+    return torch.searchsorted(ordered, positive.contiguous()).to(torch.float64).mean() / len(negative)
 
 
 def gap_closure(filtered, unfiltered):

@@ -1,8 +1,11 @@
 import torch
+from torch.nn import functional as F
 
 from Papers.FrequentistEnsembles.pytorch.ensembles import (
-    asymptotic_information, bootstrap_predictions, bootstrap_weights, deep_ensemble, empirical_second_order,
-    entropy_derivatives, influence_parameters, laplace_information, nested_bootstrap, through_origin,
+    asymptotic_information, binary_logistic, bootstrap_predictions, bootstrap_weights, deep_ensemble,
+    empirical_score_fisher, empirical_second_order, entropy_derivatives, influence_functions,
+    influence_parameters, laplace_information, nested_bootstrap, through_origin,
+    weighted_log_likelihood,
 )
 from Papers.Shared.pytorch.uncertainty import entropy
 
@@ -43,3 +46,25 @@ def test_bootstrap_weight_and_influence_mechanisms():
     influence = torch.eye(2, dtype=weights.dtype)
     torch.testing.assert_close(influence_parameters(weights, weights, influence), weights.new_tensor([1, 3]))
     assert through_origin(weights, weights * 3) == 3
+
+
+def test_logistic_influence_matches_closed_form_score_and_hessian():
+    x = torch.tensor([-1., 0.25, 2.], dtype=torch.float64)
+    y = x.new_tensor([0, 1, 1])
+    data = torch.stack((torch.ones_like(x), x), dim=-1)
+    theta = x.new_tensor([0.1, 0.7])
+    probability = binary_logistic(x, *theta)
+    score = (y - probability)[:, None] * data
+    mean, fisher = empirical_score_fisher(score)
+    torch.testing.assert_close(mean, score.mean(0))
+    torch.testing.assert_close(fisher, score.mT @ score / len(x))
+    hessian = -data.mT @ ((probability * (1 - probability))[:, None] * data) / len(x)
+
+    def log_probability(parameter):
+        return F.logsigmoid((2 * y - 1) * (data @ parameter))
+
+    influence = influence_functions(log_probability, theta)
+    torch.testing.assert_close(influence @ hessian.mT, -score)
+    weights = x.new_tensor([0.25, 0, 0.75])
+    torch.testing.assert_close(weighted_log_likelihood(log_probability(theta), weights),
+                               weights @ log_probability(theta))

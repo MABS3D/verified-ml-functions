@@ -1,7 +1,7 @@
 """Sparse polynomial chaos, Sobol and Shapley effects, and decision value."""
 
 from dataclasses import dataclass
-from itertools import combinations
+from itertools import combinations, islice
 import math
 
 import torch
@@ -149,6 +149,20 @@ def sparse_fit(design, observed, *, max_terms=12, variance_floor=1e-14):
     return best
 
 
+def fit_policy_surrogate(design, policy, *, max_terms=12):
+    """Fit one sparse expansion per non-reference action in the ALR basis."""
+    if policy.ndim != 2 or policy.shape[0] != design.shape[0] or policy.shape[1] < 2:
+        raise ValueError("Provide a policy vector of at least two actions per design row.")
+    if not torch.allclose(policy.sum(dim=1), torch.ones_like(policy[:, 0])):
+        raise ValueError("Each policy vector must sum to one.")
+    fits = [sparse_fit(design, column, max_terms=max_terms) for column in additive_log_ratio(policy).mT]
+    return torch.stack([fit.coefficients for fit in fits]), torch.stack([fit.loo for fit in fits])
+
+
+def predict_policy_surrogate(design, coefficients):
+    return inverse_log_ratio(design @ coefficients.mT)
+
+
 def design_coherence(design):
     """Maximum absolute column-normalized Gram entry outside its diagonal."""
     norms = torch.linalg.vector_norm(design, dim=0)
@@ -157,6 +171,21 @@ def design_coherence(design):
     columns = design / norms
     gram = columns.T @ columns
     return (gram - torch.diag(gram.diagonal())).abs().amax()
+
+
+def restricted_isometry_constant(design, order):
+    """Exact finite-design RIP constant over all supports of the requested order."""
+    if design.ndim != 2 or not design.shape[0] or not isinstance(order, int) or not 1 <= order <= design.shape[1]:
+        raise ValueError("Supply a finite design and a support order within its number of columns.")
+    gram = design.mT @ design / len(design)
+    remaining = combinations(range(design.shape[1]), order)
+    maximum = design.new_zeros(())
+    while support := tuple(islice(remaining, 64)):
+        index = torch.tensor(support, device=design.device)
+        restricted = gram[index[:, :, None], index[:, None, :]]
+        eigenvalues = torch.linalg.eigvalsh(restricted)
+        maximum = maximum.maximum((eigenvalues - 1).abs().amax())
+    return maximum
 
 
 def sparse_recovery_bound(tail, sparsity, noise, c0, c1):
@@ -192,6 +221,13 @@ def sobol_indices(coefficients, multi_index):
     first = squared @ additive.to(squared) / normalizer
     total = squared @ active.to(squared) / normalizer
     return first, total, variance, torch.where(variance > 0, 1 - first.sum(dim=-1), 0)
+
+
+def mean_action_sobol(coefficients, multi_index):
+    if coefficients.ndim != 2 or not len(coefficients):
+        raise ValueError("Provide one coefficient row per non-reference action.")
+    first, total, _, _ = sobol_indices(coefficients, multi_index)
+    return first.mean(dim=0), total.mean(dim=0)
 
 
 def coefficient_bootstrap(design, observed, active, multi_index, *, repeats=200, level=0.95, generator=None):
@@ -318,6 +354,35 @@ def gaussian_calibration(truth, predicted, scale, *, level=0.95):
     return pit, crps, (z.abs() <= cutoff).to(z).mean(dim=0), 2 * cutoff * scale
 
 
+def held_out_error(truth, predicted):
+    """Relative MSE normalized by total test variance, and worst coordinate MSE."""
+    if truth.ndim not in (1, 2) or not truth.numel() or truth.shape != predicted.shape:
+        raise ValueError("Provide aligned held-out samples and predictions.")
+    mse = (truth - predicted).square().mean(dim=0)
+    variance = truth.var(dim=0, correction=0).sum()
+    return mse.sum() / variance, mse.max()
+
+
+def kolmogorov_smirnov(first, second=None):
+    """Two-sided KS distance between empirical laws, or against Uniform(0, 1) for PIT values."""
+    if first.ndim != 1 or not first.numel() or not first.isfinite().all() or not first.is_floating_point():
+        raise ValueError("Provide a nonempty finite vector of observations.")
+    first = first.sort().values
+    if second is None:
+        if not ((first >= 0) & (first <= 1)).all():
+            raise ValueError("Uniform-reference PIT values must be in [0, 1].")
+        n = len(first)
+        rank = torch.arange(1, n + 1, dtype=first.dtype, device=first.device)
+        return torch.maximum(rank / n - first, first - (rank - 1) / n).max()
+    if second.ndim != 1 or not second.numel() or not second.isfinite().all():
+        raise ValueError("The second empirical law needs finite observations.")
+    second = second.to(first).sort().values
+    points = torch.cat((first, second))
+    cdf_first = torch.searchsorted(first, points, right=True).to(first) / len(first)
+    cdf_second = torch.searchsorted(second, points, right=True).to(first) / len(second)
+    return (cdf_first - cdf_second).abs().max()
+
+
 def mahalanobis_squared(residual, covariance):
     solved = torch.linalg.solve(covariance, residual.unsqueeze(-1)).squeeze(-1)
     return (residual * solved).sum(dim=-1)
@@ -344,6 +409,13 @@ def karhunen_loeve(mean, covariance, standardized_scores):
     return mean + (standardized_scores * root) @ basis.flip(-1)[:, :steps].T
 
 
+def matern_five_halves(left, right, length_scale, *, variance=1.0):
+    if not (length_scale > 0 and variance >= 0):
+        raise ValueError("Use a positive length scale and nonnegative marginal variance.")
+    r = math.sqrt(5) * torch.cdist(left, right) / length_scale
+    return variance * (1 + r + r.square() / 3) * (-r).exp()
+
+
 def wiener_approximation(time, duration, coordinates):
     j = torch.arange(coordinates.shape[-1], dtype=time.dtype, device=time.device) + 0.5
     phase = j * math.pi
@@ -363,6 +435,23 @@ def soft_thompson(scores, temperature):
     if temperature <= 0:
         raise ValueError("Use a positive selection temperature.")
     return (scores / temperature).softmax(dim=-1)
+
+
+def contention_policy(posterior_mean, draw, temperature, *, count=15):
+    """Soft Thompson policy restricted to the highest posterior-mean actions."""
+    if (posterior_mean.ndim != 1 or draw.shape[-1:] != posterior_mean.shape
+            or not isinstance(count, int) or count < 1 or not posterior_mean.numel()):
+        raise ValueError("Provide aligned action means and draws and a positive candidate count.")
+    selected = posterior_mean.argsort(descending=True, stable=True)[:count]
+    policy = soft_thompson(draw[..., selected], temperature)
+    return torch.zeros_like(draw).index_copy(-1, selected, policy)
+
+
+def contestedness(values, *, tolerance=0.1):
+    if not values.ndim or not values.shape[-1] or not 0 <= tolerance <= 1:
+        raise ValueError("Provide candidate values and a fractional tolerance in [0, 1].")
+    best = values.amax(dim=-1, keepdim=True)
+    return (values >= best - tolerance * best.abs()).sum(dim=-1)
 
 
 def preference_loss(chosen_reward, rejected_reward):

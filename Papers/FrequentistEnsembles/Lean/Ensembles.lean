@@ -119,6 +119,28 @@ theorem finite_taylor_information {M : Type*} [Fintype M] {k : ℕ}
 def fisherScore {d : ℕ} (dProbability : Vec d) (probability : ℝ) : Vec d :=
   fun j => dProbability j / probability
 
+def binaryLogistic (intercept slope x : ℝ) : ℝ :=
+  1 / (1 + Real.exp (-(slope * x + intercept)))
+
+def weightedLogLikelihood {n : ℕ} (weight probability : Vec n) : ℝ :=
+  ∑ i, weight i * Real.log (probability i)
+
+def maximizesWeightedLikelihood {Θ : Type*} {n : ℕ} (weight : Vec n) (p : Θ → Vec n)
+    (estimate : Θ) : Prop :=
+  ∀ θ, weightedLogLikelihood weight (p θ) ≤ weightedLogLikelihood weight (p estimate)
+
+def meanScore {X : Type*} [Fintype X] {d : ℕ} (mass : X → ℝ) (score : X → Vec d) : Vec d :=
+  fun j => mean mass (fun x => score x j)
+
+def centeredScore {X : Type*} [Fintype X] {d : ℕ} (mass : X → ℝ) (score : X → Vec d) : Prop :=
+  meanScore mass score = 0
+
+def scoreFisher {X : Type*} [Fintype X] {d : ℕ} (mass : X → ℝ) (score : X → Vec d) : Mat d d :=
+  fun i j => mean mass (fun x => score x i * score x j)
+
+def scoreResidual {n d : ℕ} (weight : Vec n) (score : Mat n d) : Vec d :=
+  fun j => Real.sqrt n * meanScore weight score j
+
 def momentControl {M : Type*} [Fintype M] {k : ℕ} (weight : ℕ → M → ℝ)
     (prediction : ℕ → M → Vec k) (truth : Vec k) (δ bound : ℝ) : Prop :=
   ∀ n j, mean (weight n) (fun m => Real.rpow (|Real.sqrt n * (prediction n m j - truth j)|) (3 + δ))
@@ -157,6 +179,19 @@ def influenceApproximation {n d : ℕ} (base : Vec d) (weights : Vec n) (influen
 
 def normalizedExponentialWeights {n : ℕ} (raw : Vec n) : Vec n :=
   fun i => (n : ℝ) * raw i / ∑ j, raw j
+
+def dirichletWeight {n : ℕ} (raw : Vec n) : Vec n := fun i => raw i / ∑ j, raw j
+
+theorem dirichlet_weight_sum {n : ℕ} (raw : Vec n) (h : ∑ j, raw j ≠ 0) :
+    ∑ i, dirichletWeight raw i = 1 := by
+  simp only [dirichletWeight, ← Finset.sum_div]
+  exact div_self h
+
+def empiricalLogLikelihoodHessian {n d : ℕ} (hessian : Fin n → Mat d d) : Mat d d :=
+  fun i j => (∑ k, hessian k i j) / n
+
+def influenceFunction {d : ℕ} (inverseHessian : Mat d d) (score : Vec d) : Vec d :=
+  fun j => -(mv inverseHessian score j)
 
 def laplacePrecision {d : ℕ} (data prior : Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin d) (Fin d) ℝ := data + prior

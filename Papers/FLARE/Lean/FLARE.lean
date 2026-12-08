@@ -23,6 +23,29 @@ def reportedCoefficients (α cumulative : ℝ) : ℝ × ℝ :=
   (1 / Real.sqrt α * (1 - (1 - α) / Real.sqrt (1 - cumulative)),
    Real.sqrt (1 - α) / Real.sqrt α)
 
+/-- The epsilon parameterization used by the main text and Algorithm 1. -/
+def algorithmCoefficients (α cumulative : ℝ) : ℝ × ℝ :=
+  ((Real.sqrt α)⁻¹, (1 - α) / (Real.sqrt α * Real.sqrt (1 - cumulative)))
+
+def sectionOneNoiseVariance (β previousAlpha cumulative : ℝ) : ℝ :=
+  reverseNoiseVariance β previousAlpha cumulative
+
+theorem algorithm_reverse_mean {d : ℕ} (α cumulative : ℝ) (x ε : Vec d) :
+    reverseMean (algorithmCoefficients α cumulative).1 (algorithmCoefficients α cumulative).2 x ε =
+      fun i => (Real.sqrt α)⁻¹ * (x i - (1 - α) / Real.sqrt (1 - cumulative) * ε i) := by
+  funext i
+  unfold reverseMean algorithmCoefficients
+  rw [div_eq_mul_inv, mul_inv, div_eq_mul_inv]
+  ring
+
+def referenceTrajectory {d : ℕ} (steps : List (ℝ × ℝ)) (denoise : ℕ → Vec d → Vec d)
+    (terminal : Vec d) : List (Vec d) :=
+  steps.zipIdx.foldr
+    (fun ((a, b), t) path =>
+      let state := path.headD terminal
+      reverseMean a b state (denoise t state) :: path)
+    [terminal]
+
 def posteriorMode {P : Type*} (logLikelihood logPrior : P → ℝ) (estimate : P) : Prop :=
   ∀ p, logLikelihood p + logPrior p ≤ logLikelihood estimate + logPrior estimate
 
@@ -71,6 +94,12 @@ def selectColumns {d p k : ℕ} (subset : Fin k ↪ Fin p) (J : Matrix (Fin d) (
 def gaussNewton {m d p : ℕ} (J : Fin m → Matrix (Fin d) (Fin p) ℝ) : Matrix (Fin p) (Fin p) ℝ :=
   (1 / (m : ℝ)) • ∑ i, (J i)ᵀ * J i
 
+def fisherAction {m d p : ℕ} (J : Fin m → Matrix (Fin d) (Fin p) ℝ)
+    (ridge : ℝ) (vector : Vec p) : Vec p :=
+  fun j => ridge * vector j + (1 / (m : ℝ)) * ∑ i, mv ((J i)ᵀ) (mv (J i) vector) j
+
+def precisionQuadratic {p : ℕ} (gradient solved : Vec p) : ℝ := dot gradient solved
+
 def ridgePrecision {p : ℕ} (h : Matrix (Fin p) (Fin p) ℝ) (ridge : ℝ) :
     Matrix (Fin p) (Fin p) ℝ := h + identityCov ridge
 
@@ -104,6 +133,15 @@ def solvesMinimumNorm {k m n : ℕ} (A : Matrix (Fin k) (Fin m) ℝ)
   ∀ Z, leastSquaresLoss A Z B = leastSquaresLoss A X B → frobeniusSquared X ≤ frobeniusSquared Z
 
 def subspaceRate (p γ μ m δ κ : ℝ) : ℝ := Real.sqrt (p * γ * μ / (m * δ)) * κ
+
+def singularCondition (largest smallest : ℝ) : ℝ := largest / smallest
+
+def subspaceCoherence {p rank : ℕ} (leftSingularVectors : Mat p rank) : ℝ :=
+  sSup (Set.range fun i => dot (leftSingularVectors i) (leftSingularVectors i))
+
+def hasAlignment {p l : ℕ} (query : Matrix (Fin p) (Fin l) ℝ)
+    (projector : Matrix (Fin p) (Fin p) ℝ) (γ : ℝ) : Prop :=
+  γ * frobeniusSquared ((1 - projector) * query) ≤ frobeniusSquared (projector * query)
 
 def traceGap (exact_ approximated : ℝ) : ℝ := |exact_ - approximated|
 
@@ -161,8 +199,22 @@ def sampleCross {n : ℕ} (state innovation : Vec n) : ℝ :=
   (∑ i, (state i - mean (uniform n) state) * (innovation i - mean (uniform n) innovation)) / ((n : ℝ) - 1)
 
 def relativeCrossEffect (withCross withoutCross : ℝ) : ℝ := (withCross - withoutCross) / withoutCross
+
+def monteCarloCross {samples d : ℕ} (state innovation : Mat samples d) : Vec d :=
+  fun j => sampleCross (fun s => state s j) (fun s => innovation s j)
 def noninferiorityHypotheses (meanRelative threshold : ℝ) : Prop × Prop :=
   (threshold ≤ meanRelative, meanRelative < threshold)
+
+def noninferiorityStatistic {m : ℕ} (relative : Vec m) (threshold : ℝ) : ℝ :=
+  (mean (uniform m) relative - threshold) /
+    Real.sqrt (populationVariance (uniform m) relative / ((m : ℝ) - 1))
+
+def discriminatorAccuracy {n : ℕ} (prediction gold : Fin n → Bool) : ℝ :=
+  mean (uniform n) (fun i => if prediction i = gold i then 1 else 0)
+
+def strictRankingAUC {P N : Type*} [Fintype P] [Fintype N]
+    (posMass : P → ℝ) (negMass : N → ℝ) (posScore : P → ℝ) (negScore : N → ℝ) : ℝ :=
+  mean posMass (fun i => mean negMass (fun j => if negScore j < posScore i then 1 else 0))
 
 def bimodalSignal (time sign noise : ℝ) : ℝ := sign * Real.sin (2 * Real.pi * time) + noise
 def chirpSignal (time amplitude frequency rate noise : ℝ) : ℝ :=

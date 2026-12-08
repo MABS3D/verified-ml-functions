@@ -21,4 +21,14 @@ The two-region code integrates the exact binomial sufficient statistic, includin
 
 The Gaussian calculation takes an in-support context covariance and cross-covariances. The positive-noise variance result and inflation factor are checked in Lean. Appendix A’s strictness for a particular kernel also uses the paper’s nonvanishing screened-covariance premise.
 
+## Inline formulas and appendix calculations
+
+| Source | Calculation | Lean | PyTorch |
+| --- | --- | --- | --- |
+| §§3–4 | Predictive-problem tuple, finite context likelihood and noiseless information | `PredictiveProblem`, `contextLikelihood`, `twoRegionProblem`, `in_support_two_region_posterior`, `noiseless_query_information` | `two_region_posterior`, `two_region_floor`, `epistemic_after_probes` |
+| §4 and Appendix B | Product-law affinity, binomial generating function, and finite-budget floor | `bhattacharyya_product`, `two_region_affinity`, `binomial_generating`, `finite_budget_floor` | `probe_bounds`, `overlap_bounds`, `epistemic_with_overlap` |
+| Appendices A and C | Amplitude kernel, screened conditional coefficients and evidence-weighted Gaussian components | `amplitudeKernel`, `conditionalProbeCoefficients`, `conditionalProbeMean`, `gaussianLogEvidence`, `posterior` | `amplitude_kernel`, `gaussian_probe`, `gp_mixture_posterior`, `gaussian_mixture_information` |
+
+The Gaussian information integral uses configurable one-dimensional Gauss–Hermite quadrature. The finite-budget floor theorem takes the paper's lower bound as a premise and proves the Bernoulli-inequality step.
+
 §§6–8 include `limitingWeight`, `projectedVariance`, `inflation_factor`, `hoeffdingRadius` and `false_rejection_requires_error`. Appendices B and C give the binomial averaging and simulation settings.

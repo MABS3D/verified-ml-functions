@@ -46,6 +46,36 @@ def group_drafts(drafts):
     return drafts.mean(dim=1)
 
 
+def partition_eu(drafts):
+    """Appendix B.6: pool the S by M independently trained drafts before computing EU."""
+    if drafts.ndim < 3 or not drafts.shape[0] or not drafts.shape[1]:
+        raise ValueError("Provide nonempty partition and member axes.")
+    return mutual_information(drafts.flatten(0, 1))
+
+
+def inference_cost(draft_passes, draft_size, proxy_passes, proxy_size, baseline=None):
+    if min(draft_passes, draft_size, proxy_passes, proxy_size) < 0:
+        raise ValueError("Pass counts and parameter counts must be nonnegative.")
+    cost = draft_passes * draft_size + proxy_passes * proxy_size
+    if baseline is None:
+        return cost
+    if baseline <= 0:
+        raise ValueError("The reference inference cost must be positive.")
+    return cost / baseline
+
+
+def concordance(estimate, truth):
+    """Lin's concordance coefficient on the two paired uncertainty vectors."""
+    if estimate.ndim != 1 or estimate.shape != truth.shape or not estimate.numel():
+        raise ValueError("Supply paired estimates and reference values.")
+    center, reference = estimate.mean(), truth.mean()
+    x, y = estimate - center, truth - reference
+    bottom = x.square().mean() + y.square().mean() + (center - reference).square()
+    if bottom == 0:
+        raise ValueError("Concordance requires a nonzero denominator.")
+    return 2 * (x * y).mean() / bottom
+
+
 def fidelity(estimate, truth):
     if estimate.ndim != 1 or estimate.shape != truth.shape or estimate.numel() < 2:
         raise ValueError("Provide paired scalar estimates for at least two observations.")

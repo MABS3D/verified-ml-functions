@@ -42,6 +42,13 @@ def bestSparseTail {J : Type*} [DecidableEq J] (all : Finset J) (coefficient : J
 def normalizedDesign {L P : ℕ} (basis : Mat L P) : Mat L P :=
   fun l j => basis l j / Real.sqrt L
 
+def restrictedIsometry {L P : ℕ} (design : Mat L P) (order : ℕ) (δ : ℝ) : Prop :=
+  ∀ c : Vec P, (Finset.univ.filter fun i => c i ≠ 0).card ≤ order →
+    (1 - δ) * dot c c ≤ dot (mv design c) (mv design c) ∧
+      dot (mv design c) (mv design c) ≤ (1 + δ) * dot c c
+
+def recoveryIsometryThreshold : ℝ := Real.sqrt 2 - 1
+
 def sparseRecoveryBound (tail sparsity noise c₀ c₁ : ℝ) : ℝ :=
   c₀ * tail / Real.sqrt sparsity + c₁ * noise
 
@@ -67,6 +74,13 @@ def additiveLogRatio {n : ℕ} (p : Vec (n + 1)) (i : Fin n) : ℝ := Real.log (
 
 def inverseLogRatio {n : ℕ} (z : Vec n) : Vec (n + 1) :=
   softmax (Fin.snoc z 0)
+
+def surrogatePolicy {n d : ℕ} (pce : Fin n → PCExpansion d) (basis : (Fin d → ℕ) → ℝ) : Vec (n + 1) :=
+  inverseLogRatio (fun i => expansion (pce i).support (pce i).coefficients basis)
+
+def meanActionSobol {n d : ℕ} (pce : Fin n → PCExpansion d) (i : Fin d) : ℝ × ℝ :=
+  (mean (uniform n) (fun k => sobol_first_order (pce k) i),
+    mean (uniform n) (fun k => totalOrder (pce k) i))
 
 def correctedLOO {n : ℕ} (residual leverage : Vec n) (parameters : ℕ) (gramInverseTrace : ℝ) : ℝ :=
   mean (uniform n) (fun i => (residual i / (1 - leverage i)) ^ 2) *
@@ -95,6 +109,19 @@ def shapleyEffect {d : ℕ} (variance : Finset (Fin d) → ℝ) (i : Fin d) : �
   (∑ s ∈ (Finset.univ.erase i).powerset,
     shapleyWeight d s.card * (variance (insert i s) - variance s)) / variance Finset.univ
 
+def doubleCenteredDistance {n : ℕ} (distance : Mat n n) : Mat n n :=
+  fun i j => distance i j - mean (uniform n) (distance i) - mean (uniform n) (fun k => distance k j) +
+    mean (uniform n) (fun k => mean (uniform n) (distance k))
+
+def distanceCovarianceSquared {n : ℕ} (a b : Mat n n) : ℝ :=
+  mean (uniform n) (fun i => mean (uniform n) (fun j => a i j * b i j))
+
+def distanceCorrelation {n : ℕ} (left right : Mat n n) : ℝ :=
+  let a := doubleCenteredDistance left
+  let b := doubleCenteredDistance right
+  Real.sqrt (distanceCovarianceSquared a b /
+    Real.sqrt (distanceCovarianceSquared a a * distanceCovarianceSquared b b))
+
 def conditionedExpansion {d : ℕ} (pce : PCExpansion d) (resolved : Finset (Fin d))
     (basis : (Fin d → ℕ) → ℝ) : ℝ :=
   expansion (pce.support.filter fun j => ∀ i, j i > 0 → i ∈ resolved) pce.coefficients basis
@@ -103,6 +130,13 @@ def residualValueVariance {M : Type*} [Fintype M] (w value conditional : M → �
   populationVariance w (value - conditional) / populationVariance w value
 
 def trainingNoiseFraction (seedVariance ensembleVariance : ℝ) : ℝ := seedVariance / ensembleVariance
+
+def maternFiveHalves (distance scale variance : ℝ) : ℝ :=
+  let r := Real.sqrt 5 * distance / scale
+  variance * (1 + r + r ^ 2 / 3) * Real.exp (-r)
+
+def karhunenLoeve {n : ℕ} (center : ℝ) (eigenvalue score mode : Vec n) : ℝ :=
+  center + ∑ j, Real.sqrt (eigenvalue j) * score j * mode j
 
 def wienerEigenvalue (duration : ℝ) (i : ℕ) : ℝ :=
   duration ^ 2 / (((i : ℝ) + 1 / 2) * Real.pi) ^ 2
@@ -124,6 +158,26 @@ def squaredPredictionError {n : ℕ} (truth prediction : Vec n) : ℝ :=
 
 def squaredPredictionErrorRelative {n : ℕ} (truth prediction : Vec n) : ℝ :=
   squaredPredictionError truth prediction / populationVariance (uniform n) truth
+
+def maximumMeanSquaredError {n k : ℕ} (truth prediction : Mat n k) : ℝ :=
+  sSup (Set.range fun j => squaredPredictionError (fun i => truth i j) (fun i => prediction i j))
+
+def relativeMultioutputMSE {n k : ℕ} (truth prediction : Mat n k) : ℝ :=
+  (∑ j, squaredPredictionError (fun i => truth i j) (fun i => prediction i j)) /
+    ∑ j, populationVariance (uniform n) (fun i => truth i j)
+
+def empiricalCDF {n : ℕ} (samples : Vec n) (x : ℝ) : ℝ :=
+  mean (uniform n) (fun i => if samples i ≤ x then 1 else 0)
+
+def kolmogorovSmirnov (cdf₁ cdf₂ : ℝ → ℝ) : ℝ :=
+  sSup (Set.range fun x => |cdf₁ x - cdf₂ x|)
+
+def predictionIntervalCoverage {n : ℕ} (z : Vec n) (cutoff : ℝ) : ℝ :=
+  mean (uniform n) (fun i => if |z i| ≤ cutoff then 1 else 0)
+
+def predictionIntervalWidth (cutoff scale : ℝ) : ℝ := 2 * cutoff * scale
+
+def withinBestFraction (tolerance best value : ℝ) : Prop := best - tolerance * |best| ≤ value
 
 def gaussianCRPS (z scale cdf density : ℝ) : ℝ :=
   scale * (z * (2 * cdf - 1) + 2 * density - 1 / Real.sqrt Real.pi)

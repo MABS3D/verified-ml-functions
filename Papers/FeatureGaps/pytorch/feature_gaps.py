@@ -3,6 +3,7 @@
 import torch
 from torch.nn import functional as F
 
+from Papers.ScalingPastMemorization.pytorch.scaling import auroc
 from Papers.Shared.pytorch.uncertainty import cross_entropy, entropy, kl
 
 
@@ -13,6 +14,12 @@ def uncertainty_split(truth, actual, *, reverse=False):
 
 def steering_risk(truth, steered_logits):
     return kl(truth, steered_logits.softmax(dim=-1)).mean()
+
+
+def log_partition_derivative(logits, direction):
+    if logits.shape != direction.shape or not logits.ndim or not logits.shape[-1]:
+        raise ValueError("Provide a derivative direction for each nonempty set of logits.")
+    return (logits.softmax(dim=-1) * direction).sum(dim=-1)
 
 
 def projection_gap(head, target_hidden, actual_hidden):
@@ -53,6 +60,40 @@ def feature_gap(direction, alpha, beta):
     if alpha.shape != beta.shape or direction.shape[-2] != alpha.shape[-1]:
         raise ValueError("Provide one alpha and beta coefficient per feature direction.")
     return torch.matmul((beta - alpha).unsqueeze(-2), direction).squeeze(-2)
+
+
+def layered_representation(directions, coefficients):
+    """Reconstruct the last hidden state by the paper's sum over layers and directions."""
+    if directions.ndim != 3 or coefficients.ndim < 2 or directions.shape[:2] != coefficients.shape[-2:]:
+        raise ValueError("Supply [layer, feature, hidden] directions and matching coefficient axes.")
+    return torch.einsum("...lf,lfd->...d", coefficients, directions)
+
+
+def gap_norms(direction, alpha, beta, selected):
+    """Evaluate the full norm, the restricted norm and the absolute difference."""
+    if selected.dtype != torch.bool or selected.shape != direction.shape[-2:-1]:
+        raise ValueError("Provide one Boolean selection flag per feature.")
+    full = torch.linalg.vector_norm(feature_gap(direction, alpha, beta), dim=-1)
+    partial = torch.linalg.vector_norm(feature_gap(direction[..., selected, :], alpha[..., selected],
+                                                   beta[..., selected]), dim=-1)
+    return full, partial, (full - partial).abs()
+
+
+def pair_ranking_objective(uncertainty, correct):
+    """The joint strict-order probability in §2.3 under two independent draws."""
+    if (uncertainty.ndim != 1 or not uncertainty.numel() or uncertainty.shape != correct.shape
+            or correct.dtype != torch.bool or not uncertainty.isfinite().all()):
+        raise ValueError("Provide one finite uncertainty and Boolean correctness label per item.")
+    available = uncertainty[correct].sort().values
+    failures = uncertainty[~correct].contiguous()
+    return torch.searchsorted(available, failures).sum().to(torch.float64) / (len(uncertainty)**2)
+
+
+def uncertainty_auroc(uncertainty, correct):
+    """AUROC conditional on a correct/incorrect pair, with half credit at ties."""
+    if uncertainty.ndim != 1 or uncertainty.shape != correct.shape or correct.dtype != torch.bool:
+        raise ValueError("Supply aligned uncertainties and correctness labels.")
+    return auroc(uncertainty[~correct], uncertainty[correct])
 
 
 def ensemble_logit(alpha, weights):

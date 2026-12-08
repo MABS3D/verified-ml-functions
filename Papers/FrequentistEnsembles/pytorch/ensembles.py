@@ -29,6 +29,46 @@ def weighted_training_loss(logits, targets, weights):
     return (weights * F.cross_entropy(logits, targets, reduction="none")).sum() / mass
 
 
+def binary_logistic(x, intercept, slope):
+    return torch.sigmoid(slope * x + intercept)
+
+
+def weighted_log_likelihood(log_probability, weights):
+    """Unnormalized objective for the Dirichlet-weighted MLE in Algorithm 1."""
+    if log_probability.ndim != 1 or weights.shape[-1:] != log_probability.shape:
+        raise ValueError("Provide one log probability and weight per observation.")
+    if not (weights >= 0).all() or not (weights.sum(dim=-1) > 0).all():
+        raise ValueError("Each set of weights needs positive total mass.")
+    return torch.where(weights > 0, weights * log_probability, 0).sum(dim=-1)
+
+
+def empirical_score_fisher(scores, weights=None):
+    """Weighted mean score and uncentered score outer-product moment."""
+    if scores.ndim != 2 or not scores.shape[0]:
+        raise ValueError("Provide one score row per observation.")
+    if weights is None:
+        weights = scores.new_full((scores.shape[0],), 1 / scores.shape[0])
+    elif (weights.shape != scores.shape[:1] or not (weights >= 0).all()
+          or not torch.isclose(weights.sum(), weights.new_tensor(1.0))):
+        raise ValueError("Provide normalized observation weights.")
+    return weights @ scores, scores.mT @ (weights[:, None] * scores)
+
+
+def influence_functions(log_probabilities, parameters):
+    """Differentiate the selected parameter vector in Appendix B.2.
+
+    The callable returns the per-example log probabilities of observed labels.
+    """
+    if parameters.ndim != 1 or not parameters.numel():
+        raise ValueError("Use a nonempty vector of parameters that may change.")
+    log_probability = log_probabilities(parameters)
+    if log_probability.ndim != 1 or not log_probability.numel():
+        raise ValueError("Return a vector of per-example log probabilities.")
+    scores = torch.func.jacrev(log_probabilities)(parameters)
+    hessian = torch.func.hessian(lambda theta: log_probabilities(theta).mean())(parameters)
+    return -torch.linalg.solve(hessian, scores.mT).mT
+
+
 def deep_ensemble(probabilities):
     return mutual_information(probabilities)
 

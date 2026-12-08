@@ -2,7 +2,8 @@ import math
 import torch
 
 from Papers.CausalInvariantMasking.pytorch.masking import (
-    embedding_drift, energy_diagnostics, semantic_divergence, semantic_law, union_roi, vmf_constants,
+    adaptive_resolution, cumulant_statistics, embedding_drift, energy_diagnostics, semantic_divergence,
+    semantic_law, sequence_statistics, spherical_mean_drift, union_roi, vmf_constants, vmf_log_density,
 )
 
 
@@ -34,3 +35,25 @@ def test_vmf_quadrature_matches_closed_form_in_dimension_three():
     log_c, a = vmf_constants(3, kappa)
     torch.testing.assert_close(a, 1 / kappa.tanh() - 1 / kappa)
     torch.testing.assert_close(log_c, (kappa / (4 * math.pi * kappa.sinh())).log())
+
+
+def test_masked_sequence_perplexity_tilt_derivatives_and_resolution():
+    probability = torch.tensor([[0.5, 0.5], [0.75, 0.25], [0.0, 1.0]], dtype=torch.float64)
+    log_probability, perplexity = sequence_statistics(probability, torch.tensor([0, 1, -100]),
+                                                     torch.tensor([True, True, False]))
+    torch.testing.assert_close(log_probability.exp(), probability.new_tensor(0.125))
+    torch.testing.assert_close(perplexity, probability.new_tensor(8).sqrt())
+
+    log_law = probability.new_tensor([0.3, 0.7]).log()
+    shift = probability.new_tensor([0.4, -0.3])
+    time = probability.new_tensor(0.25, requires_grad=True)
+    exact = (log_law - time * shift).logsumexp(0)
+    for expected in cumulant_statistics(log_law, shift, time):
+        torch.testing.assert_close(expected, exact)
+        exact, = torch.autograd.grad(exact, time, create_graph=True)
+
+    unit = torch.eye(3, dtype=probability.dtype)
+    torch.testing.assert_close(vmf_log_density(unit[0], unit[0], 2.) - vmf_log_density(unit[0], unit[1], 2.),
+                               probability.new_tensor(2))
+    torch.testing.assert_close(spherical_mean_drift(unit[0], unit[1], 0.7), probability.new_tensor(1))
+    assert adaptive_resolution(shift, 128, 256, cutoff=0).tolist() == [256, 128]

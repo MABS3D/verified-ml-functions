@@ -21,3 +21,13 @@ The catalog pins the attached PDF checksum. The 24 displayed groups below use th
 Appendix A.1 uses the reversed cross-entropy direction in its comparison, and the kernels expose both directions. The Appendix A.2 inequality is proved with a finite log-partition comparison under the coordinate operator-norm bound.
 
 The numerical feature pipeline defaults to centered PCA with sign aligned to the paired mean difference. It selects a layer by PRR, pools observed generation tokens, and evaluates the three learned scalar weights.
+
+## Inline formulas and appendix calculations
+
+| Source | Calculation | Lean | PyTorch |
+| --- | --- | --- | --- |
+| §2.3 | Strict joint ranking objective and empirical conditional AUROC | `pairRankingObjective`, `conditionalAUROC` | `pair_ranking_objective`, `uncertainty_auroc` |
+| §§3.4 and 4.1 | Sum of residual layer outputs and feature gaps on the full and restricted direction sets | `residualState`, `layeredRepresentation`, `layered_feature_gap`, `restrictedFeatureGap`, `restrictionError` | `layered_representation`, `gap_norms` |
+| §4.2 and Appendix A.2 | Projected coefficients, rescaling and directional log-partition derivative | `projectedCoefficient`, `scaled_gap`, `log_partition_directional_derivative`, `projection_kl_bound` | `token_coefficients`, `feature_gap`, `log_partition_derivative`, `projection_gap` |
+
+The §2.3 objective uses the unconditioned probability of a strict correctly ordered correct/incorrect pair. The benchmark AUROC conditions on that pair and awards half credit to ties.

@@ -1,8 +1,9 @@
 import torch
 
 from Papers.EvidentialRAG.pytorch.evidential_rag import (
-    Route, align_claim_evidence, bert_score, calibration_error, cohen_kappa, conflict, evidence_mass,
-    evidential_route, exact_match, fuse_pair, refusal_metrics, rouge_l, token_f1,
+    Route, align_claim_evidence, batched_call_count, bert_score, calibration_error, cohen_kappa, conflict,
+    conjunctive_masses, evidence_mass, evidential_route, exact_match, fuse_pair, paired_bootstrap_difference,
+    refusal_metrics, rouge_l, token_f1,
 )
 
 
@@ -36,3 +37,18 @@ def test_alignment_and_metrics_use_their_own_denominators():
     assert cohen_kappa(refused.long(), refused.long()) == 1
     mass = evidential_route(weights[:, None, :]).mass
     assert 0 < calibration_error(mass, warranted[:2]) < 1
+
+
+def test_conflict_partition_and_paired_bootstrap_use_paper_denominators():
+    first = torch.tensor([3, 0, 1], dtype=torch.float64)
+    second = first.new_tensor([0, 5, 1])
+    left, _ = evidence_mass(first)
+    right, _ = evidence_mass(second)
+    support, ignorance, clash = conjunctive_masses(left, right)
+    torch.testing.assert_close(support.sum() + ignorance + clash, first.new_tensor(1))
+    assert clash > 0 and batched_call_count(5) == (6, 2)
+
+    difference, interval = paired_bootstrap_difference(first + 2, first, repeats=20,
+                                                      generator=torch.Generator().manual_seed(7))
+    torch.testing.assert_close(difference, first.new_tensor(2))
+    torch.testing.assert_close(interval, first.new_tensor([2, 2]))

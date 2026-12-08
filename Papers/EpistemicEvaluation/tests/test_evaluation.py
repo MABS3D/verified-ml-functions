@@ -1,9 +1,11 @@
 import torch
 
 from Papers.EpistemicEvaluation.pytorch.evaluation import (
-    achievable_surface, classification_components, conditional_risks, error_reduction, gaussian_scores,
-    igd_plus, linear_posterior, normalized_areas, normalized_pareto_gap, oracle_surface,
-    regression_components, risk_regret_curve,
+    acceptance_at_coverage, achievable_surface, batch_learning_objective, classification_components,
+    conditional_risks, error_reduction, false_positive_at_tpr, gaussian_scores, igd_plus,
+    linear_posterior, normalized_areas, normalized_pareto_gap, oracle_surface,
+    posterior_regression_components, regression_components, ridge_target_weights, risk_regret_curve,
+    rossellini_densities,
 )
 
 
@@ -49,3 +51,37 @@ def test_directional_surface_and_gaussian_error_reduction():
     assert reduction.shape == (2,)
     torch.testing.assert_close(error_reduction(eye, mass, a[:2], torch.zeros(2, 2, 2, dtype=a.dtype)),
                                a[:2].mean().expand(2))
+
+
+def test_randomized_coverage_and_fpr_apply_same_tie_probability():
+    score = torch.tensor([1., 2., 2., 3.], dtype=torch.float64)
+    mass = score.new_tensor([0.2, 0.1, 0.5, 0.2])
+    accept = acceptance_at_coverage(score, mass, 0.5)
+    torch.testing.assert_close(accept, score.new_tensor([1, 0.5, 0.5, 0]))
+    torch.testing.assert_close(mass @ accept, score.new_tensor(0.5))
+    ood = score.new_tensor([4, 3, 3, 2])
+    torch.testing.assert_close(false_positive_at_tpr(score, ood), score.new_tensor((1 + 2 * 0.8) / 4))
+
+
+def test_posterior_squared_regret_is_variance_and_batch_uses_product_law():
+    laws = torch.tensor([[1., 0.], [0., 1.]], dtype=torch.float64)
+    values, weights = laws.new_tensor([0, 2]), laws.new_tensor([0.25, 0.75])
+    parts = posterior_regression_components(values, laws, weights)
+    torch.testing.assert_close(torch.stack(parts), laws.new_tensor([0.75, 0., 0.75]))
+    parts = posterior_regression_components(values, laws, weights, loss="absolute")
+    torch.testing.assert_close(torch.stack(parts), laws.new_tensor([0.5, 0., 0.5]))
+    law = laws.new_tensor([[0.25, 0.75], [0.4, 0.6]])
+    risk = laws.new_tensor([[0, 1], [2, 3]])
+    torch.testing.assert_close(batch_learning_objective(law, risk), laws.new_tensor(2.1))
+
+
+def test_synthetic_density_and_ground_truth_fit_follow_appendix():
+    x = torch.linspace(0.01, 1., 10001, dtype=torch.float64)
+    training, deployment = rossellini_densities(x, (0.35, 0.45))
+    torch.testing.assert_close(torch.trapezoid(training, x), x.new_tensor(1), atol=1e-4, rtol=0.)
+    torch.testing.assert_close(torch.trapezoid(deployment, x), x.new_tensor(1))
+    points = x.new_tensor([0.3, 0.4])
+    weighted, _ = rossellini_densities(points, (0.35, 0.45))
+    torch.testing.assert_close((weighted[1] / points[1]) / (weighted[0] / points[0]), x.new_tensor(0.02))
+    identity = torch.eye(2, dtype=x.dtype)
+    torch.testing.assert_close(ridge_target_weights(identity, points, penalty=1), points / 2)

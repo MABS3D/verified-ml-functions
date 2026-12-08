@@ -27,4 +27,16 @@ The PyTorch curves integrate the expected prefix order within each tied-score gr
 
 The finite Lagrangian proof checks pointwise optimality and the multiplier transformation. The population formulation uses the paper’s existence and duality conditions. The IGD-plus implementation streams the exact finite distances and the evaluation leaves normalized scores undefined if the reference denominator vanishes.
 
+## Inline formulas and appendix calculations
+
+| Source | Calculation | Lean | PyTorch |
+| --- | --- | --- | --- |
+| Appendix A | Brier decomposition and posterior variance of the squared-loss Bayes act | `brier_loss_split`, `squared_loss_split`, `posterior_squared_regret` | `classification_components`, `posterior_regression_components` |
+| Appendix B.1 | Likelihood-ratio cost threshold, rates and FPR at 95% TPR | `extendedLikelihoodRatio`, `detectionThreshold`, `detectionRates`, `randomizedThreshold`, `randomized_coverage` | `likelihood_ratio`, `detector_cost_threshold`, `ood_detection_metrics`, `false_positive_at_tpr` |
+| Appendix B.2 | Retrained risk under independent labels for a selected batch | `independentLabelLaw`, `batchLearningObjective`, `errorReduction` | `batch_learning_objective`, `error_reduction` |
+| Appendix B.3 | Synthetic regression, ridge-fit ground truth, restricted density and selection overlap | `originalRossellini`, `ridgeTargetLoss`, `rosselliniTrainingDensity`, `rosselliniDeploymentDensity`, `jaccard` | `rossellini`, `ridge_target_weights`, `rossellini_densities`, `linear_posterior`, `gaussian_scores`, `jaccard` |
+| Appendices C–D | Fixed-coverage optimum and coverage multiplier for the selective formulations | `fixed_coverage_minimum`, `selectiveCoverageMultiplier`, `multiplierParameters` | `acceptance_at_coverage`, `selective_coverage_multiplier`, `lagrangian_threshold`, `oracle_surface` |
+
+Boundary ties share a single acceptance probability. The density routine uses the well endpoints supplied by the caller and the paper's 2% attenuation on that interval.
+
 Appendix B.3 includes the radial basis, synthetic target, heteroscedastic variance, posterior mean, BALD and one-step Gaussian error reduction. The empirical protocols consume supplied predictions and labels.

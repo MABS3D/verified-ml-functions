@@ -20,3 +20,13 @@ The catalog pins the attached PDF checksum. The 22 displayed groups below use th
 The forward-KL proofs work for finite posterior samples. The mixture-minimizer result uses strictly positive normalized probabilities. The proxy-posterior assumption is separate from the exact bias–variance identity.
 
 Appendix B uses `lowRankPerturbation`, `groupDrafts`, `logisticCalibration`, `rmse`, `rankFidelity`, `brier` and `calibrationError`. The paper leaves the sequence reduction unnamed; the PyTorch API exposes the mean and sum over observed tokens.
+
+## Inline formulas and appendix calculations
+
+| Source | Calculation | Lean | PyTorch |
+| --- | --- | --- | --- |
+| §§3.2–3.3 | Draft mixture, estimated uncertainty and directional KL terms | `draftMixture`, `varianceProxy`, `biasProxy`, `bias_variance` | `bias_variance`, `weighted_mixture` |
+| §§4–6 and Appendix B | Weighted inference costs, relative overhead and paired concordance | `inferenceCost`, `relativeInferenceCost`, `reported_lightweight_inference_cost`, `concordance` | `inference_cost`, `concordance` |
+| Appendices B.6 and C.3 | Number of drafts and EU over the individual drafts trained on disjoint partitions | `draftBudget`, `partitionDraftLaw`, `partitionEU` | `partition_eu`, `group_drafts` |
+
+The reported baseline is three passes of the eight-billion-parameter model. Six one-billion-parameter drafts plus one eight-billion-parameter proxy pass give 14 parameter-equivalent billions and a relative cost of 7/12.

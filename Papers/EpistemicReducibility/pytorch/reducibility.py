@@ -11,6 +11,23 @@ def two_region_floor(epsilon):
     return math.log(2) - entropy(binary_law(p))
 
 
+def two_region_posterior(epsilon, covariates, labels):
+    """Likelihoods of an arbitrary realized context and its two-component posterior."""
+    epsilon = torch.as_tensor(epsilon, dtype=torch.float64, device=covariates.device)
+    if (epsilon.ndim or not 0 <= epsilon < 0.5 or covariates.shape != labels.shape
+            or covariates.dtype != torch.bool or labels.dtype != torch.bool or covariates.ndim != 1):
+        raise ValueError("Provide aligned binary context covariates and labels.")
+    off_support = labels[covariates]
+    probabilities = torch.stack((epsilon, 1 - epsilon))
+    success = off_support.sum()
+    likelihood = (torch.special.xlogy(success, probabilities)
+                  + torch.special.xlogy(len(off_support) - success, 1 - probabilities))
+    likelihood = likelihood - (~covariates).sum() * math.log(2)
+    if not likelihood.isfinite().any():
+        raise ValueError("The realized context has zero probability in both components.")
+    return likelihood.exp(), likelihood.softmax(dim=0)
+
+
 def _binomial_mass(n, p):
     count = torch.arange(n + 1, dtype=p.dtype, device=p.device)
     combinatorial = math.lgamma(n + 1) - (count + 1).lgamma() - (n - count + 1).lgamma()
@@ -100,6 +117,57 @@ def explicit_block_inverse(context, query_cross, query_diagonal, noise, amplitud
 
 def squared_exponential(x, y, scale):
     return (-0.5 * ((x - y) / scale).square()).exp()
+
+
+def amplitude_kernel(correlation, amplitudes):
+    """Multiply a common correlation matrix by the component amplitudes at each input."""
+    if correlation.ndim < 2 or correlation.shape[-2:] != (amplitudes.shape[-1],) * 2:
+        raise ValueError("Supply compatible correlation and amplitude axes.")
+    return amplitudes[..., :, None] * correlation * amplitudes[..., None, :]
+
+
+def gp_mixture_posterior(covariance, labels, prior, noise, *, observed_queries=True):
+    """Condition the component GPs and update their mixture probabilities by the evidence."""
+    if (covariance.ndim != 3 or covariance.shape[1] != covariance.shape[2]
+            or labels.ndim != 1 or len(labels) >= covariance.shape[1]
+            or prior.shape != covariance.shape[:1] or not (prior >= 0).all()
+            or not torch.isclose(prior.sum(), prior.new_tensor(1))
+            or not math.isfinite(noise) or noise <= 0):
+        raise ValueError("Provide component covariances, a normalized prior and positive noise.")
+    n = len(labels)
+    context = covariance[:, :n, :n]
+    cross = covariance[:, :n, n:]
+    identity = torch.eye(n, dtype=covariance.dtype, device=covariance.device)
+    factor = torch.linalg.cholesky(context + noise * identity)
+    response = labels.expand(covariance.shape[0], n).unsqueeze(-1)
+    solved = torch.linalg.solve_triangular(factor, torch.cat((response, cross), dim=-1), upper=False)
+    residual, projected = solved[:, :, :1], solved[:, :, 1:]
+    quadratic = residual.square().sum(dim=(-1, -2))
+    log_det = 2 * factor.diagonal(dim1=-2, dim2=-1).log().sum(dim=-1)
+    log_mass = prior.log() - (n * math.log(2 * math.pi) + log_det + quadratic) / 2
+    means = (projected.mT @ residual).squeeze(-1)
+    conditional = covariance[:, n:, n:] - projected.mT @ projected
+    if observed_queries:
+        conditional = conditional + noise * torch.eye(conditional.shape[-1], device=conditional.device,
+                                                      dtype=conditional.dtype)
+    return log_mass.softmax(dim=0), means, conditional
+
+
+def gaussian_mixture_information(mass, mean, variance, *, order=64):
+    """Approximate component/observation information by standard-normal quadrature."""
+    if (mass.ndim != 1 or mean.shape != mass.shape or variance.shape != mass.shape
+            or not (mass >= 0).all() or not torch.isclose(mass.sum(), mass.new_tensor(1))
+            or not (variance > 0).all() or not isinstance(order, int) or order < 2):
+        raise ValueError("Provide normalized Gaussian components with positive variance and quadrature order ≥ 2.")
+    active = mass > 0
+    mass, mean, variance = mass[active], mean[active], variance[active]
+    off_diagonal = torch.arange(1, order, device=mean.device, dtype=mean.dtype).sqrt()
+    nodes, vectors = torch.linalg.eigh(off_diagonal.diag(1) + off_diagonal.diag(-1))
+    samples = mean[:, None] + variance.sqrt()[:, None] * nodes
+    log_density = -((samples[..., None] - mean).square() / variance + (2 * math.pi * variance).log()) / 2
+    log_mixture = (log_density + mass.log()).logsumexp(dim=-1)
+    displacement = log_density.diagonal(dim1=0, dim2=2).mT - log_mixture
+    return mass @ (displacement @ vectors[0].square())
 
 
 def interpolation_limit(design, labels, initial, query, initialization_scale, prior_scale):

@@ -2,8 +2,9 @@ import torch
 
 from Papers.FLARE.pytorch.flare import (
     compare_cross_term, cross_covariance, denoiser_jacobian, diffusion_schedule, directional_bounds,
-    exact_propagation, fisher_gauss_newton, flare_score, minimum_norm_covariance, propagated_covariance,
-    ridge_solve_covariance,
+    exact_propagation, fisher_gauss_newton, fisher_vector_product, flare_sample_and_score, flare_score,
+    minimum_norm_covariance, monte_carlo_cross_term, propagated_covariance, ridge_solve_covariance, spectral_jvp_innovation,
+    trace_with_precision_operator,
 )
 
 
@@ -56,3 +57,53 @@ def test_unroll_and_minimum_norm_identity():
     cov, solution = minimum_norm_covariance(population, query)
     torch.testing.assert_close(cov, query @ torch.linalg.pinv(population.T @ population) @ query.T)
     torch.testing.assert_close(cov.trace(), solution.square().sum())
+
+
+def test_algorithm_reverse_coefficients_and_matrix_free_reference():
+    beta = torch.tensor([0.1, 0.2], dtype=torch.float64)
+    alpha, product, a, b, _ = diffusion_schedule(beta)
+    torch.testing.assert_close(a, alpha.rsqrt())
+    torch.testing.assert_close(b, beta / (alpha * (1 - product)).sqrt())
+    assert not torch.allclose(b, diffusion_schedule(beta, convention="appendix")[3])
+
+    def denoise(p, x, time):
+        return torch.stack((p[0] * x[0] + p[1], p[1] * x[1] + p[0] * time))
+
+    parameter = beta.new_tensor([0.15, 0.2])
+    terminal = beta.new_tensor([0.5, 1.0])
+    states, times = (terminal, 2 * terminal), (0, 1)
+    reference = terminal
+    for t in (1, 0):
+        reference = (reference - beta[t] / (1 - product[t]).sqrt() * denoise(parameter, reference, t)) / alpha[t].sqrt()
+    result, score, chosen = flare_sample_and_score(denoise, parameter, states, times, terminal, beta, 0.4,
+                                                   count=2, generator=torch.Generator().manual_seed(7))
+    torch.testing.assert_close(result, reference)
+    assert score > 0 and chosen.unique().numel() == 2
+
+    jacobians = torch.stack([denoiser_jacobian(denoise, parameter, x, t) for x, t in zip(states, times)])
+    fisher = fisher_gauss_newton(jacobians)
+    query = jacobians[0]
+
+    def operator(direction):
+        return fisher_vector_product(denoise, parameter, states, times, direction, damping=0.4)
+
+    torch.testing.assert_close(trace_with_precision_operator(query, operator),
+                               ridge_solve_covariance(fisher, query, 0.4).trace())
+    eigenvalues, eigenvectors = torch.linalg.eigh(fisher)
+    actual = spectral_jvp_innovation(denoise, parameter, states[0], times[0], eigenvalues, eigenvectors)
+    torch.testing.assert_close(actual, query @ fisher @ query.mT)
+
+
+def test_shared_noise_cross_term_is_centered_over_posterior_draws():
+    center = torch.tensor([3.], dtype=torch.float64)
+    a = center.new_tensor([1, 2])
+    b = center.new_tensor([0.4, 0.6])
+
+    def denoise(parameters, state, time):
+        return parameters
+
+    local, cross = monte_carlo_cross_term(denoise, center, center.new_tensor([4]),
+                                          center.new_tensor([[0.7], [0.2]]), a, b,
+                                          center.new_tensor([[4]]), center.new_tensor([[-1], [0], [1]]))
+    torch.testing.assert_close(local, center.new_tensor([[0.25], [0.25]]))
+    torch.testing.assert_close(cross[:, 0], center.new_tensor([-0.15, 0]))

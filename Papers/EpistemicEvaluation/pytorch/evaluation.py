@@ -4,7 +4,7 @@ import math
 import torch
 
 from Papers.ScalingPastMemorization.pytorch.scaling import auroc
-from Papers.Shared.pytorch.uncertainty import cross_entropy, entropy, kl, mutual_information
+from Papers.Shared.pytorch.uncertainty import cross_entropy, entropy, kl, member_mean, mutual_information, weighted_mixture
 
 
 def classification_components(truth, predicted, *, loss="log"):
@@ -52,6 +52,13 @@ def regression_components(values, truth, prediction, *, loss="squared"):
     return actual, aleatoric, actual - aleatoric
 
 
+def posterior_regression_components(values, member_laws, weights=None, *, loss="squared"):
+    """Average loss against per-member label laws for the posterior-predictive Bayes act."""
+    law = weighted_mixture(member_laws, weights)
+    parts = regression_components(values, member_laws, law.expand_as(member_laws), loss=loss)
+    return tuple(member_mean(part, weights) for part in parts)
+
+
 def conditional_risks(mass, acceptance, total, regret):
     weight = mass * acceptance
     coverage = weight.sum(dim=-1)
@@ -67,6 +74,30 @@ def _tie_means(score, observations):
     totals = observations.new_zeros((len(count), observations.shape[-1]))
     totals.index_add_(0, tie, observations[indices])
     return (totals / count[:, None])[tie]
+
+
+def _low_score_cut(score, mass, coverage):
+    support = mass > 0
+    order = score[support].argsort()
+    ordered, weight = score[support][order], mass[support][order]
+    target = coverage * weight.sum()
+    position = torch.searchsorted(weight.cumsum(0), target).clamp_max(len(ordered) - 1)
+    boundary = ordered[position]
+    below = weight[ordered < boundary].sum()
+    tied = weight[ordered == boundary].sum()
+    return boundary, ((target - below) / tied).clamp(0, 1)
+
+
+def acceptance_at_coverage(score, mass, coverage):
+    """Accept low scores with a common fractional probability at the boundary."""
+    if (score.ndim != 1 or score.shape != mass.shape or score.isnan().any()
+            or not mass.isfinite().all() or not (mass >= 0).all() or not (mass.sum() > 0)
+            or not 0 <= coverage <= 1):
+        raise ValueError("Provide nonnegative input masses, valid scores and coverage in [0, 1].")
+    if coverage in (0, 1):
+        return torch.full_like(mass, coverage)
+    boundary, fraction = _low_score_cut(score, mass, coverage)
+    return (score < boundary).to(mass) + (score == boundary).to(mass) * fraction
 
 
 def risk_regret_curve(score, total, regret, *, generalized=False):
@@ -101,6 +132,10 @@ def lagrangian_threshold(risk_weight, regret_weight, coverage_weight):
     if normalizer <= 0:
         raise ValueError("A nondegenerate score needs a positive combined multiplier.")
     return (risk_weight + regret_weight) / normalizer, coverage_weight / normalizer
+
+
+def selective_coverage_multiplier(optimal, minimum_coverage_multiplier, budget_multiplier, budget):
+    return optimal + minimum_coverage_multiplier + budget_multiplier * budget
 
 
 def feasible_frontier(points, *, risk_limit=math.inf, regret_limit=math.inf, min_coverage=0):
@@ -170,6 +205,12 @@ def likelihood_ratio(in_distribution, out_distribution):
     return torch.where(out_distribution > 0, out_distribution / in_distribution, 0)
 
 
+def detector_cost_threshold(false_positive_cost, false_negative_cost):
+    if not (false_positive_cost >= 0 and false_negative_cost > 0):
+        raise ValueError("The ratio requires a positive cost for false negatives.")
+    return false_positive_cost / false_negative_cost
+
+
 def ood_detection_metrics(id_score, ood_score, threshold, *, false_positive_cost=1, false_negative_cost=1):
     fpr = (id_score > threshold).to(id_score).mean()
     tpr = (ood_score > threshold).to(ood_score).mean()
@@ -177,8 +218,33 @@ def ood_detection_metrics(id_score, ood_score, threshold, *, false_positive_cost
     return auroc(ood_score, id_score), fpr, tpr, cost
 
 
+def false_positive_at_tpr(id_score, ood_score, *, target=0.95):
+    """FPR of a higher-is-OOD score at the specified TPR, randomizing the boundary ties."""
+    if (id_score.ndim != 1 or ood_score.ndim != 1 or not id_score.numel() or not ood_score.numel()
+            or id_score.isnan().any() or ood_score.isnan().any() or not 0 < target < 1):
+        raise ValueError("Provide valid nonempty score vectors and target TPR in (0, 1).")
+    id_score, ood_score = id_score.to(torch.float64), ood_score.to(torch.float64)
+    boundary, fraction = _low_score_cut(-ood_score, torch.ones_like(ood_score), target)
+    return ((id_score > -boundary).to(id_score) + (id_score == -boundary).to(id_score) * fraction).mean()
+
+
 def bald(probabilities):
     return mutual_information(probabilities)
+
+
+def batch_learning_objective(point_label_law, post_acquisition_risk):
+    """Expected retrained risk over the product of the selected points' label laws."""
+    if (point_label_law.ndim != 2 or not point_label_law.shape[1]
+            or not (point_label_law >= 0).all()
+            or not torch.allclose(point_label_law.sum(dim=-1), torch.ones_like(point_label_law[:, 0]))):
+        raise ValueError("Provide a normalized categorical law for each selected point.")
+    batch_size, classes = point_label_law.shape
+    if post_acquisition_risk.shape != (classes,) * batch_size:
+        raise ValueError("Provide the retrained risk for every joint label outcome.")
+    mass = point_label_law.new_ones(())
+    for law in point_label_law:
+        mass = mass.unsqueeze(-1) * law
+    return (mass * post_acquisition_risk).sum()
 
 
 def error_reduction(point_label_law, deployment_mass, current_regret, prospective_regret):
@@ -206,6 +272,37 @@ def radial_features(x, centers, widths):
 
 def rossellini(x):
     return (1 - 0.8 * (-((x - 0.3) / 0.08).square()).exp()) * (0.2 / (x + 0.16).pow(3)).sin()
+
+
+def original_rossellini(x, noise):
+    return (0.2 / (x + 0.16).pow(3)).sin() + noise
+
+
+def rossellini_densities(x, well, *, domain=(0.01, 1.0), attenuation=0.02):
+    """Appendix B.3 training and deployment densities on the chosen well and domain."""
+    low, high = domain
+    start, stop = well
+    if not (0 <= low <= start <= stop <= high <= 1 and low < high and 0 < attenuation <= 1):
+        raise ValueError("Use a nonempty subdomain of [0, 1] containing the well.")
+    normalization = high**2 - low**2 - (1 - attenuation) * (stop**2 - start**2)
+    in_domain = (x >= low) & (x <= high)
+    in_well = (x >= start) & (x <= stop)
+    weight = torch.where(in_well, x.new_tensor(attenuation), x.new_tensor(1.0))
+    return torch.where(in_domain, 2 * x * weight / normalization, 0), in_domain.to(x) / (high - low)
+
+
+def ridge_target_weights(features, target, *, penalty=0.001):
+    if features.ndim != 2 or not features.numel() or target.shape != features.shape[:1] or not penalty > 0:
+        raise ValueError("Provide a nonempty design, aligned targets, and a positive ridge penalty.")
+    identity = torch.eye(features.shape[1], dtype=features.dtype, device=features.device)
+    return torch.linalg.solve(features.mT @ features + penalty * identity, features.mT @ target)
+
+
+def jaccard(first, second):
+    if first.shape != second.shape or first.dtype != torch.bool or second.dtype != torch.bool:
+        raise ValueError("Provide aligned Boolean selection masks.")
+    union = (first | second).sum()
+    return (first & second).sum() / union if union else torch.ones((), device=first.device)
 
 
 def observation_variance(x):

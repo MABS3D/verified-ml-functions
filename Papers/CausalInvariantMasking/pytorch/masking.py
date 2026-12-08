@@ -7,6 +7,25 @@ from torch.nn import functional as F
 from Papers.Shared.pytorch.uncertainty import entropy, kl
 
 
+def sequence_statistics(probability, token_ids, valid=None):
+    """Autoregressive log probability and perplexity for observed tokens."""
+    if probability.ndim < 2 or not probability.shape[-1] or token_ids.shape != probability.shape[:-1]:
+        raise ValueError("Provide prefix laws and their observed token IDs.")
+    if token_ids.dtype != torch.long:
+        raise ValueError("Token IDs must be long integers.")
+    if valid is None:
+        valid = torch.ones_like(token_ids, dtype=torch.bool)
+    if valid.shape != token_ids.shape or valid.dtype != torch.bool or not valid.any(dim=-1).all():
+        raise ValueError("Provide at least one valid token per sequence.")
+    observed = token_ids[valid]
+    if ((observed < 0) | (observed >= probability.shape[-1])).any():
+        raise ValueError("Each valid token must belong to the vocabulary.")
+    selected = probability.gather(-1, token_ids.masked_fill(~valid, 0).unsqueeze(-1)).squeeze(-1)
+    selected = selected.masked_fill(~valid, 1)
+    log_probability = selected.log().sum(dim=-1)
+    return log_probability, (-log_probability / valid.sum(dim=-1)).exp()
+
+
 def union_roi(image, boxes, *, largest_fraction=0.8, fallback_fraction=0.5):
     """Crop the union of valid xyxy pixel boxes, using a centered fallback."""
     if image.ndim < 2 or boxes.ndim != 2 or boxes.shape[1] != 4 or not boxes.isfinite().all():
@@ -45,6 +64,20 @@ def semantic_law(sequence_probability, labels, classes):
 def semantic_divergence(original, masked):
     return kl(masked, original)
 
+
+def semantic_entropy(sequence_probability, labels, classes):
+    return entropy(semantic_law(sequence_probability, labels, classes))
+
+
+def cumulant_statistics(masked_log_law, shift, time=0.0):
+    """Log moment and its first three derivatives for the bounded energy shift."""
+    if masked_log_law.shape != shift.shape or not masked_log_law.shape[-1]:
+        raise ValueError("Align the masked semantic law and energy shift.")
+    shifted = masked_log_law - time * shift
+    weights = shifted.softmax(-1)
+    average = (weights * shift).sum(-1)
+    centered = average.unsqueeze(-1) - shift
+    return shifted.logsumexp(-1), -average, (weights * centered.square()).sum(-1), (weights * centered.pow(3)).sum(-1)
 
 def energy_diagnostics(causal, original, masked):
     """Evaluate the likelihood ratio, exact Jensen gap and second-order term."""
@@ -106,6 +139,18 @@ def vmf_kl(mean_masked, mean_original, dimension, concentration, *, nodes=96):
     return concentration * length * (1 - dot)
 
 
+def vmf_log_density(point, mean_direction, concentration, *, nodes=96):
+    """Directional vMF log density with respect to surface area on the unit sphere."""
+    if point.shape[-1] != mean_direction.shape[-1]:
+        raise ValueError("Points and mean directions must share a sphere dimension.")
+    kappa = torch.as_tensor(concentration, device=point.device, dtype=torch.float64)
+    normalizer, _ = vmf_constants(point.shape[-1], kappa, nodes=nodes)
+    return normalizer + kappa * (point * mean_direction).sum(dim=-1)
+
+
+def spherical_mean_drift(mean_masked, mean_original, mean_length):
+    return 1 - mean_length * (mean_masked * mean_original).sum(dim=-1)
+
 def mixed_score(epistemic, aleatoric, weight=0.05):
     if not 0 <= weight <= 1:
         raise ValueError("The mixing weight must be in [0,1].")
@@ -125,3 +170,9 @@ def alternative_distances(original, masked):
     center = (original + masked) / 2
     return ((original - masked).square().sum(dim=-1), entropy(center) - (entropy(original) + entropy(masked)) / 2,
             kl(original, masked), kl(masked, original))
+
+
+def adaptive_resolution(uncertainty, low, high, *, cutoff):
+    if type(low) is not int or type(high) is not int or not 0 < low <= high:
+        raise ValueError("Use positive image resolutions in increasing order.")
+    return torch.where(uncertainty <= cutoff, low, high)

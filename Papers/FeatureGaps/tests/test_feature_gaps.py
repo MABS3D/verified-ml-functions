@@ -1,8 +1,9 @@
 import torch
 
 from Papers.FeatureGaps.pytorch.feature_gaps import (
-    contrastive_directions, feature_gap, projection_gap, rejection_ratio, select_feature_layers,
-    token_coefficients, uncertainty_split, weight_loss,
+    contrastive_directions, feature_gap, gap_norms, layered_representation, log_partition_derivative,
+    pair_ranking_objective, projection_gap, rejection_ratio, select_feature_layers, token_coefficients,
+    uncertainty_auroc, uncertainty_split, weight_loss,
 )
 
 
@@ -39,3 +40,21 @@ def test_prr_calibration_selects_the_oracle_and_neutralizes_ties():
     selector, values = select_feature_layers(scores[None], correct)
     assert selector.item() == 2
     torch.testing.assert_close(values[0, 2], torch.tensor(1.0))
+
+
+def test_layered_reconstruction_and_strict_joint_ranking():
+    direction = torch.eye(2, dtype=torch.float64).repeat(2, 1, 1)
+    alpha = direction.new_tensor([[1, 2], [3, 5]])
+    torch.testing.assert_close(layered_representation(direction, alpha), direction.new_tensor([4, 7]))
+    full, partial, loss = gap_norms(direction[0], alpha[0], direction.new_tensor([4, 6]),
+                                    torch.tensor([True, False]))
+    torch.testing.assert_close(torch.stack((full, partial, loss)), direction.new_tensor([5, 3, 2]))
+    score = direction.new_tensor([0, 1, 1, 2])
+    correct = torch.tensor([True, True, False, False])
+    assert pair_ranking_objective(score, correct) == 3 / 16
+    assert uncertainty_auroc(score, correct) == 3.5 / 4
+    theta = score.new_tensor(0.7, requires_grad=True)
+    growth = score.flip(0)
+    tilted = score + theta * growth
+    derivative, = torch.autograd.grad(tilted.logsumexp(0), theta)
+    torch.testing.assert_close(log_partition_derivative(tilted, growth), derivative)

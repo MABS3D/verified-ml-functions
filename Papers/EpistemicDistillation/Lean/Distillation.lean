@@ -69,5 +69,28 @@ def calibrationError {n bins : ℕ} (observed : Recurrent.Vec n) (prediction : R
   ∑ b, ((groups b).card : ℝ) / n *
     |(∑ i ∈ groups b, observed i) / (groups b).card - (∑ i ∈ groups b, prediction i) / (groups b).card|
 
+def draftBudget (partitions perPartition : ℕ) : ℕ := partitions * perPartition
+
+def inferenceCost (draftPasses draftSize proxyPasses proxySize : ℕ) : ℕ :=
+  draftPasses * draftSize + proxyPasses * proxySize
+
+def relativeInferenceCost (cost baseline : ℕ) : ℝ := (cost : ℝ) / baseline
+
+theorem reported_lightweight_inference_cost :
+    inferenceCost 6 1 1 8 = 14 ∧ relativeInferenceCost (inferenceCost 6 1 1 8) (3 * 8) = 7 / 12 := by
+  norm_num [inferenceCost, relativeInferenceCost]
+
+def concordance {n : ℕ} (estimate truth : Recurrent.Vec n) : ℝ :=
+  let w := uniform n
+  2 * covariance w estimate truth /
+    (populationVariance w estimate + populationVariance w truth + (mean w estimate - mean w truth) ^ 2)
+
+def partitionDraftLaw {s m y : ℕ} (draft : Fin s → Fin m → Recurrent.Vec y) :
+    Fin s × Fin m → Recurrent.Vec y :=
+  fun i => draft i.1 i.2
+
+def partitionEU {s m y : ℕ} (draft : Fin s → Fin m → Recurrent.Vec y) : ℝ :=
+  mutualInformation (fun _ : Fin s × Fin m => (1 : ℝ) / draftBudget s m) (partitionDraftLaw draft)
+
 end
 end EpistemicDistillation

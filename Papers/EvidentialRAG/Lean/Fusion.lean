@@ -40,6 +40,36 @@ def alignedSupport {m : ℕ} (a b : Mass m) (j : Fin m) : ℝ :=
 
 def jointIgnorance {m : ℕ} (a b : Mass m) : ℝ := a.ignorance * b.ignorance
 
+theorem conflict_decomposition {m : ℕ} (a b : Mass m) :
+    conflict a b + (∑ j, a.singleton j * b.singleton j) =
+      (∑ j, a.singleton j) * (∑ j, b.singleton j) := by
+  unfold conflict
+  rw [← Finset.sum_add_distrib, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro r _
+  rw [Finset.mul_sum]
+  exact Finset.sum_erase_add _ _ (Finset.mem_univ r)
+
+theorem conjunctive_mass_partition {m : ℕ} (a b : Mass m) :
+    jointIgnorance a b + conflict a b + (∑ j, alignedSupport a b j) =
+      massTotal a * massTotal b := by
+  simp only [alignedSupport, jointIgnorance, massTotal, Finset.sum_add_distrib,
+    ← Finset.sum_mul, ← Finset.mul_sum]
+  have h := conflict_decomposition a b
+  linear_combination h
+
+theorem transfer_in_unit_interval {m : ℕ} (a b : Mass m) (transfer : ℝ)
+    (ha : massTotal a = 1) (hb : massTotal b = 1)
+    (hu : 0 ≤ jointIgnorance a b) (hk : 0 ≤ conflict a b)
+    (hn : 0 ≤ ∑ j, alignedSupport a b j) (h0 : 0 ≤ transfer) (h1 : transfer ≤ 1) :
+    0 ≤ jointIgnorance a b + transfer * conflict a b ∧
+      jointIgnorance a b + transfer * conflict a b ≤ 1 := by
+  have hp := conjunctive_mass_partition a b
+  rw [ha, hb, one_mul] at hp
+  have upper := mul_le_mul_of_nonneg_right h1 hk
+  simp only [one_mul] at upper
+  exact ⟨add_nonneg hu (mul_nonneg h0 hk), by linarith⟩
+
 def fusePair {m : ℕ} (transfer : ℝ) (a b : Mass m) : Mass m :=
   let u := jointIgnorance a b + transfer * conflict a b
   let n := ∑ j, alignedSupport a b j
@@ -111,7 +141,15 @@ abbrev expectedCalibrationError := @EpistemicDistillation.calibrationError
 def singletonConfidence {m : ℕ} (mass : Mass m) : ℝ := sSup (Set.range mass.singleton)
 def relativeCost (latency baseline : ℝ) : ℝ := latency / baseline
 def callCount (evaluatorBatches generationCalls : ℕ) : ℕ := evaluatorBatches + generationCalls
+def batchedRAGCallCount (chunks : ℕ) : ℕ × ℕ := (chunks + 1, callCount (if chunks = 0 then 0 else 1) 1)
+def pairedDifference {n : ℕ} (first second : Vec n) : Vec n := first - second
+def bootstrapMeanDifference {n draws : ℕ} (first second : Vec n) (draw : Fin draws → Fin n) : ℝ :=
+  mean (uniform draws) (fun i => pairedDifference first second (draw i))
 def cohenKappa (observed expected : ℝ) : ℝ := (observed - expected) / (1 - expected)
+
+def agreementCorrelation {n : ℕ} (evidence rating : Vec n) : ℝ :=
+  covariance (uniform n) evidence rating /
+    Real.sqrt (populationVariance (uniform n) evidence * populationVariance (uniform n) rating)
 
 def reportedPolicy : ℝ × ℝ × ℝ := (3/5, 35/100, 65/100)
 def reportedBins : ℕ := 15

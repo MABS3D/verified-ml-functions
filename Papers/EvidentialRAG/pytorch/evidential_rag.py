@@ -48,13 +48,21 @@ def conflict(left, right):
     return (left.singleton.sum(dim=-1) * right.singleton.sum(dim=-1) - shared).clamp_min(0)
 
 
-def fuse_pair(left, right, transfer):
-    """Apply the pairwise rule, preserving the printed zero-support branch."""
-    if not 0 <= transfer <= 1 or left.singleton.shape != right.singleton.shape:
-        raise ValueError("Match frames and supply a transfer in [0,1].")
-    ignorance = left.ignorance * right.ignorance + transfer * conflict(left, right)
+def conjunctive_masses(left, right):
+    """Return agreeing singleton masses n_j, joint ignorance h, and conflict K."""
+    if left.singleton.shape != right.singleton.shape:
+        raise ValueError("Both opinions must use the same claim frame.")
     support = (left.singleton * right.singleton + left.singleton * right.ignorance.unsqueeze(-1)
                + left.ignorance.unsqueeze(-1) * right.singleton)
+    return support, left.ignorance * right.ignorance, conflict(left, right)
+
+
+def fuse_pair(left, right, transfer):
+    """Apply the pairwise rule, preserving the printed zero-support branch."""
+    if not 0 <= transfer <= 1:
+        raise ValueError("The transfer must be in [0,1].")
+    support, joint_ignorance, clash = conjunctive_masses(left, right)
+    ignorance = joint_ignorance + transfer * clash
     total = support.sum(dim=-1, keepdim=True)
     scale = (1 - ignorance).unsqueeze(-1) / torch.where(total > 0, total, 1)
     return Mass(support * scale, ignorance)
@@ -167,6 +175,37 @@ def relative_cost(latency, naive_latency):
     if naive_latency <= 0:
         raise ValueError("The reference latency must be positive.")
     return latency / naive_latency
+
+
+def batched_call_count(chunks):
+    """Count logical LLM decisions and physical evaluator/generator passes."""
+    if type(chunks) is not int or chunks < 0:
+        raise ValueError("The retrieved chunk count must be a nonnegative integer.")
+    return chunks + 1, int(chunks > 0) + 1
+
+
+def paired_bootstrap_difference(method, baseline, *, repeats=2000, level=0.95, generator=None):
+    """Resample matched evaluation rows and return the mean and percentile interval."""
+    if (method.ndim != 1 or method.shape != baseline.shape or not method.numel()
+            or repeats < 1 or not 0 < level < 1):
+        raise ValueError("Supply paired vectors and a valid resampling configuration.")
+    difference = method.to(torch.float64) - baseline.to(torch.float64)
+    draws = torch.randint(len(difference), (repeats, len(difference)), device=difference.device, generator=generator)
+    means = difference[draws].mean(dim=-1)
+    tail = (1 - level) / 2
+    return difference.mean(), means.quantile(means.new_tensor([tail, 1 - tail]))
+
+
+def agreement_correlation(evidence, rating):
+    """Pearson correlation of evidence scores with the matched human ratings."""
+    if evidence.ndim != 1 or evidence.shape != rating.shape or evidence.numel() < 2:
+        raise ValueError("Provide at least two matched evidence scores and ratings.")
+    x, y = evidence.to(torch.float64), rating.to(torch.float64)
+    x, y = x - x.mean(), y - y.mean()
+    normalizer = torch.linalg.vector_norm(x) * torch.linalg.vector_norm(y)
+    if not normalizer > 0:
+        raise ValueError("Pearson correlation needs nonconstant scores and ratings.")
+    return x.dot(y) / normalizer
 
 
 def cohen_kappa(first, second, *, categories=2):

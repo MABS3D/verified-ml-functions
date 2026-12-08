@@ -23,3 +23,13 @@ The catalog pins the attached PDF checksum. The 56 displayed groups below use th
 Appendix A states regularity and moment hypotheses for the estimator, posterior, and bootstrap limits. The entropy manipulation and ratio step are formalized. The ratio uses a nonzero common leading coefficient. The Gaussian limit and validity of the bootstrap under the paper’s regularity conditions are model premises, with the centering parameter, bounded-Lipschitz distance and convergence in probability made explicit.
 
 Appendix B and §6 use `originSlope`, `rankCorrelation`, `normalizedExponentialWeights`, `influenceApproximation` and `laplacePrecision`. The PyTorch estimator takes either resampling weights and predictions from a supplied fitting callback or an already fitted covariance.
+
+## Inline formulas and appendix calculations
+
+| Source | Calculation | Lean | PyTorch |
+| --- | --- | --- | --- |
+| §1 and Algorithm 1 | Binary logistic law, Dirichlet normalization and weighted likelihood | `binaryLogistic`, `dirichletWeight`, `dirichlet_weight_sum`, `weightedLogLikelihood`, `maximizesWeightedLikelihood` | `binary_logistic`, `bootstrap_weights`, `weighted_log_likelihood`, `bootstrap_predictions` |
+| Appendix A.2 | Centered score, Fisher outer product and scaled estimation residual | `fisherScore`, `meanScore`, `centeredScore`, `scoreFisher`, `scoreResidual`, `convergesInProbability` | `empirical_score_fisher`, `asymptotic_information` |
+| Appendix B.2 | Empirical Hessian and parameter influence | `empiricalLogLikelihoodHessian`, `influenceFunction`, `influenceApproximation` | `influence_functions`, `influence_parameters` |
+
+The paper uses unit-sum bootstrap weights in the score equations and mean-one weights in the parameter perturbation. Positive rescaling preserves the weighted maximum-likelihood objective's optimizer. The influence routine accepts the selected parameter vector, with any frozen layers held in the callable.

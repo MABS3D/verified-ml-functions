@@ -29,3 +29,14 @@ The Lean proofs of T1–T7 are adapted from the authors’ MIT-licensed source a
 The PyTorch sparse path uses OMP and applies the PRESS correction to fitted residuals, as in the released estimator. Basis construction returns an explicit conditioning flag for each marginal. Dependent modes use coalition conditional variances in the Shapley calculation.
 
 Supplement §§S3.7–12 also include `gaussianCRPS`, `mahalanobisSquared`, `wienerEigenvalue`, `wienerBasis`, `wienerApproximation` and `linearNode`. The tests use held-out synthetic basis observations, Gaussian covariances and analytic policy controls.
+
+## Inline formulas and appendix calculations
+
+| Source | Calculation | Lean | PyTorch |
+| --- | --- | --- | --- |
+| Supplement §S2 | Restricted-isometry condition and its sparse-recovery threshold | `normalizedDesign`, `restrictedIsometry`, `recoveryIsometryThreshold`, `sparseRecoveryBound` | `restricted_isometry_constant`, `design_coherence`, `sparse_recovery_bound` |
+| Supplement §§S3.2–S3.4 | One expansion per ALR coordinate, inverse simplex map and mean Sobol effects | `surrogatePolicy`, `meanActionSobol`, `momentMatrix` | `fit_policy_surrogate`, `predict_policy_surrogate`, `mean_action_sobol` |
+| Supplement §§S3.6–S3.8 | Distance correlation, held-out errors, empirical CDFs, KS and calibration | `doubleCenteredDistance`, `distanceCorrelation`, `relativeMultioutputMSE`, `maximumMeanSquaredError`, `empiricalCDF`, `kolmogorovSmirnov`, `predictionIntervalCoverage`, `predictionIntervalWidth` | `distance_correlation`, `held_out_error`, `kolmogorov_smirnov`, `gaussian_calibration` |
+| Supplement §§S4.1–S4.2 and S5 | Fraction of the best value, Matérn covariance, latent modes and soft Thompson selection | `withinBestFraction`, `maternFiveHalves`, `karhunenLoeve`, `softThompson` | `contestedness`, `matern_five_halves`, `karhunen_loeve`, `contention_policy` |
+
+Held-out relative MSE uses total output variance as the normalizer. The RIP calculation enumerates supports of the requested order in a finite design. The sparse-recovery result remains conditional on its stated premises.

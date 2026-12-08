@@ -1,5 +1,6 @@
 import Papers.Shared.Lean.Uncertainty
 import Papers.Shared.Lean.SelectiveMetrics
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-! Contextual QA feature gaps, including the log-partition bound in Appendix A.2. -/
 
@@ -117,6 +118,69 @@ def fitLoss {n f : ℕ} (features : Mat n f) (weights : Vec f) (correct : Fin n 
   mean (uniform n) (fun i => SelectiveQA.binaryLogitLoss (score (features i) weights) (correct i))
 
 def rejectionRatio (area random oracle : ℝ) : ℝ := (random - area) / (random - oracle)
+
+def pairRankingObjective {I : Type*} [Fintype I] (mass uncertainty : I → ℝ)
+    (correct : I → Bool) : ℝ :=
+  mean mass (fun i => mean mass (fun j =>
+    if correct i = true ∧ correct j = false ∧ uncertainty i < uncertainty j then 1 else 0))
+
+def conditionalAUROC {I : Type*} [Fintype I] (mass uncertainty : I → ℝ)
+    (correct : I → Bool) : ℝ :=
+  let ordered := mean mass (fun i => mean mass (fun j =>
+    if correct i = true ∧ correct j = false then
+      if uncertainty i < uncertainty j then 1 else if uncertainty i = uncertainty j then 1 / 2 else 0
+    else 0))
+  ordered / (mean mass (fun i => if correct i then 1 else 0) *
+    mean mass (fun i => if correct i then 0 else 1))
+
+def residualState {layers d : ℕ} (output : Mat layers d) : Vec d := fun j => ∑ l, output l j
+
+def layeredRepresentation {layers f d : ℕ}
+    (directions : Fin layers → Mat f d) (coefficients : Mat layers f) : Vec d :=
+  residualState (fun l => featureCombination (directions l) (coefficients l))
+
+theorem layered_feature_gap {layers f d : ℕ} (directions : Fin layers → Mat f d)
+    (actual ideal : Mat layers f) :
+    layeredRepresentation directions ideal - layeredRepresentation directions actual =
+      layeredRepresentation directions (ideal - actual) := by
+  funext j
+  change (∑ l, featureCombination (directions l) (ideal l) j) -
+        (∑ l, featureCombination (directions l) (actual l) j) =
+        ∑ l, featureCombination (directions l) (ideal l - actual l) j
+  rw [← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro l _
+  exact congrFun (feature_gap_expanded (directions l) (actual l) (ideal l)) j
+
+def featureNorm {d : ℕ} (gap : Vec d) : ℝ := Real.sqrt (dot gap gap)
+
+def restrictedFeatureGap {f d : ℕ} (chosen : Finset (Fin f)) (direction : Mat f d)
+    (actual ideal : Vec f) : Vec d :=
+  fun j => ∑ i ∈ chosen, (ideal i - actual i) * direction i j
+
+def restrictionError {f d : ℕ} (chosen : Finset (Fin f)) (direction : Mat f d) (actual ideal : Vec f) : ℝ :=
+  |featureNorm (featureCombination direction (ideal - actual)) -
+    featureNorm (restrictedFeatureGap chosen direction actual ideal)|
+
+theorem log_partition_directional_derivative {v : ℕ} [Nonempty (Fin v)] (x direction : Vec v) (t : ℝ) :
+    HasDerivAt (fun s => logPartition (fun i => x i + s * direction i))
+      (dot (softmax (fun i => x i + t * direction i)) direction) t := by
+  let along (s : ℝ) : Vec v := fun i => x i + s * direction i
+  have atom (i : Fin v) : HasDerivAt (fun s => Real.exp (along s i))
+      (Real.exp (along t i) * direction i) t := by
+    simpa [along] using (((hasDerivAt_id t).mul_const (direction i)).const_add (x i)).exp
+  have derivative : HasDerivAt (fun s => partition (along s))
+      (∑ i, Real.exp (along t i) * direction i) t :=
+    HasDerivAt.fun_sum (fun i _ => atom i)
+  have gradient : (∑ i, Real.exp (along t i) * direction i) / partition (along t) =
+      dot (softmax (along t)) direction := by
+    rw [Finset.sum_div]
+    apply Finset.sum_congr rfl
+    intro i _
+    change (Real.exp (along t i) * direction i) / partition (along t) =
+      (Real.exp (along t i) / partition (along t)) * direction i
+    ring
+  simpa only [gradient, logPartition] using derivative.log (partition_pos (along t)).ne'
 
 end
 end FeatureGaps

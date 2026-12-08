@@ -28,4 +28,16 @@ The covariance recurrence in §4 prints a positive cross term. Appendix G and th
 
 The relative Frobenius estimate in Appendix B gives a finite bound with factor two plus the relative error. The displayed rate remains valid to leading order. A nonzero sampling error, a linearization remainder, and the conditions in the subspace guarantee are explicit inputs.
 
+## Inline formulas and appendix calculations
+
+| Source | Calculation | Lean | PyTorch |
+| --- | --- | --- | --- |
+| §1.1 and Algorithm 1 | Reverse coefficients and fixed reference trajectory | `algorithmCoefficients`, `algorithm_reverse_mean`, `sectionOneNoiseVariance`, `referenceTrajectory` | `diffusion_schedule`, `section_one_noise_variance`, `flare_sample_and_score`, `fixed_noise_trajectory` |
+| §3.4 | Fisher matrix-vector product and precision quadratic for each output | `fisherAction`, `precisionQuadratic`, `solves`, `traceSolve` | `fisher_vector_product`, `conjugate_gradient`, `trace_with_precision_operator` |
+| §4.2 and Appendix B | Singular-value condition, leverage coherence and residual alignment | `singularCondition`, `subspaceCoherence`, `hasAlignment` | `subspace_diagnostics` |
+| §5 and Appendix C | Classifier accuracy, strict pair AUC and synthetic signals | `discriminatorAccuracy`, `strictRankingAUC`, `bimodalSignal`, `chirpSignal`, `dampedSignal` | `discriminator_accuracy`, `strict_ranking_auc`, `bimodal_signal`, `chirp`, `damped_sinusoid` |
+| Appendices E and G | Spectral JVP projection, paired shared-noise covariance, and one-sided statistic | `spectralInnovation`, `monteCarloCross`, `noninferiorityHypotheses`, `noninferiorityStatistic` | `spectral_jvp_innovation`, `monte_carlo_cross_term`, `compare_cross_term`, `noninferiority_statistic` |
+
+The default PyTorch reverse coefficients follow Algorithm 1. Pass `convention="appendix"` to recover Appendix A's printed coefficients. The schedule returns the variance with the previous cumulative alpha as in Appendix A. The §1.1 variance functions use the literal single-step alpha. Algorithm 1's reference uses zero reverse noise. The Appendix G calculation takes the stochastic path noise and standardized posterior draws as inputs.
+
 Appendix C includes `bimodalSignal`, `chirpSignal` and `dampedSignal`. The numerical functions accept fixed noise and coefficients, so a toy denoiser suffices for the tests.

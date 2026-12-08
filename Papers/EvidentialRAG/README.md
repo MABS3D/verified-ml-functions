@@ -21,4 +21,14 @@ The catalog pins the attached PDF checksum. The 28 displayed groups below use th
 
 The fusion follows the paper’s reranker order and reports the unfused conflict separately. Normalization of the pairwise rule is proved for positive agreeing support. The printed zero-support branch is preserved. The retrieval pipeline obtains positive ignorance from finite evidence concentrations.
 
+## Inline formulas and appendix calculations
+
+| Source | Calculation | Lean | PyTorch |
+| --- | --- | --- | --- |
+| §3.4 | Conjunctive mass partition and ignorance after conflict transfer | `conflict_decomposition`, `conjunctive_mass_partition`, `transfer_in_unit_interval` | `conjunctive_masses`, `fuse_pair` |
+| §5.8 and Table 11 | Logical decisions and physical model passes | `batchedRAGCallCount`, `relativeCost` | `batched_call_count`, `relative_cost` |
+| §4, Tables 4–7 and 13 | Matched bootstrap, annotation agreement and evidence-score correlation | `pairedDifference`, `bootstrapMeanDifference`, `cohenKappa`, `agreementCorrelation` | `paired_bootstrap_difference`, `cohen_kappa`, `agreement_correlation` |
+
+For five retrieved chunks the cost accounting yields six logical decisions and two physical passes. The matched bootstrap takes paired metric rows and returns their mean difference and percentile interval.
+
 Appendix A fixes the default transfer, routing thresholds, and bin count. Appendix B supplies the claim schema. The implementation accepts aligned evidence or caller-supplied claim canonicalization and supports the set or multiset interpretation of token overlap.
