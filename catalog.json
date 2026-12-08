@@ -1089,5 +1089,26 @@
     "source_sha256": {
       "2605.19376v5.pdf": "46fa39b7a991eaf97c9573862a396408d4cdef5b1306b1370c6616110bc9c1b0"
     }
+  },
+  {
+    "id": 44,
+    "title": "Don’t Learn What You Can Compute: Arithmetic Residual Blocks for Exact Arithmetic in Transformers",
+    "url": "https://pdfs.potentialhedge.com/pdf/4fd89be026cf6b9b5198f54558e125b220c79528c2b436d484e1508a7b50ed7d.pdf",
+    "folder": "Papers/ARB",
+    "lean": [
+      "Papers/ARB/Lean/Arithmetic.lean",
+      "Papers/ARB/Lean/Circle.lean",
+      "Papers/ARB/Lean/Interface.lean"
+    ],
+    "pytorch": [
+      "Papers/ARB/pytorch/core.py",
+      "Papers/ARB/pytorch/interface.py"
+    ],
+    "tests": [
+      "Papers/ARB/tests/test_arb.py"
+    ],
+    "source_sha256": {
+      "4fd89be026cf6b9b5198f54558e125b220c79528c2b436d484e1508a7b50ed7d.pdf": "4fd89be026cf6b9b5198f54558e125b220c79528c2b436d484e1508a7b50ed7d"
+    }
   }
 ]
