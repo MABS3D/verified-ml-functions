@@ -805,17 +805,21 @@
     "folder": "Papers/SelfDistilledRLVR",
     "lean": [
       "Papers/SelfDistilledRLVR/Lean/RLSD.lean",
-      "Papers/SelfDistilledRLVR/Lean/RLSDTheory.lean"
+      "Papers/SelfDistilledRLVR/Lean/RLSDTheory.lean",
+      "Papers/SelfDistilledRLVR/Lean/RLSDObjective.lean"
     ],
     "pytorch": [
       "Papers/SelfDistilledRLVR/pytorch/rlsd.py",
-      "Papers/SelfDistilledRLVR/pytorch/rlsd_theory.py"
+      "Papers/SelfDistilledRLVR/pytorch/rlsd_theory.py",
+      "Papers/SelfDistilledRLVR/pytorch/objective.py"
     ],
     "tests": [
       "Papers/SelfDistilledRLVR/tests/test_rlsd.py",
-      "Papers/SelfDistilledRLVR/tests/test_rlsd_theory.py"
+      "Papers/SelfDistilledRLVR/tests/test_rlsd_theory.py",
+      "Papers/SelfDistilledRLVR/tests/test_objective.py"
     ],
     "source_sha256": {
+      "2604.03128v2.pdf": "2fefb889decef0baa61b9bccd41222df904987db8147a1519a4dd19d60a12f71",
       "2604.03128v2.html": "a4903aebcf108b824090b6f9b7ace55ef1cd0111564f6a6e551413c56d946b82"
     }
   },
