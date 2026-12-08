@@ -59,3 +59,12 @@ import Papers.SABER.Proofs
 import Papers.ICALM.Proofs
 import Papers.TwistedMerge.Proofs
 import Papers.MARVEL.Proofs
+import Papers.FLARE.Proofs
+import Papers.EpistemicDistillation.Proofs
+import Papers.CausalInvariantMasking.Proofs
+import Papers.FrequentistEnsembles.Proofs
+import Papers.EpistemicReducibility.Proofs
+import Papers.EpistemicEvaluation.Proofs
+import Papers.DecisionUncertainty.Proofs
+import Papers.FeatureGaps.Proofs
+import Papers.EvidentialRAG.Proofs

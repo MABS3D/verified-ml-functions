@@ -1440,5 +1440,169 @@
     "source_sha256": {
       "21834_MARVEL_Modular_Abstentio.pdf": "b2054ad195a9ec5fb0f19e520c6983326e8a82f6990131e8aca0578a8fce6978"
     }
+  },
+  {
+    "id": 62,
+    "title": "Quantifying Epistemic Uncertainty in Diffusion Models",
+    "url": "https://arxiv.org/abs/2602.09170v1",
+    "folder": "Papers/FLARE",
+    "lean": [
+      "Papers/FLARE/Lean/FLARE.lean"
+    ],
+    "pytorch": [
+      "Papers/FLARE/pytorch/flare.py"
+    ],
+    "tests": [
+      "Papers/FLARE/tests/test_flare.py"
+    ],
+    "source_sha256": {
+      "2602.09170v1.pdf": "d1a969ec811ccfad374a4501b3827cd628feabe144420e43e462ad491527faa0"
+    }
+  },
+  {
+    "id": 63,
+    "title": "Efficient Epistemic Uncertainty Estimation for Large Language Models via Knowledge Distillation",
+    "url": "https://arxiv.org/abs/2602.01956v1",
+    "folder": "Papers/EpistemicDistillation",
+    "lean": [
+      "Papers/EpistemicDistillation/Lean/Distillation.lean"
+    ],
+    "pytorch": [
+      "Papers/EpistemicDistillation/pytorch/distillation.py"
+    ],
+    "tests": [
+      "Papers/EpistemicDistillation/tests/test_distillation.py"
+    ],
+    "source_sha256": {
+      "2602.01956v1.pdf": "654de1e5c85f9eb56bd965e0becfac857dc8aa787dccc737454662cf3aa7d724"
+    }
+  },
+  {
+    "id": 64,
+    "title": "Revealing Epistemic Uncertainty in MLLMs via Causal-Invariant Masking",
+    "url": "https://arxiv.org/abs/2610.02887v1",
+    "folder": "Papers/CausalInvariantMasking",
+    "lean": [
+      "Papers/CausalInvariantMasking/Lean/Masking.lean"
+    ],
+    "pytorch": [
+      "Papers/CausalInvariantMasking/pytorch/masking.py"
+    ],
+    "tests": [
+      "Papers/CausalInvariantMasking/tests/test_masking.py"
+    ],
+    "source_sha256": {
+      "2610.02887v1.pdf": "11724e41f1d553230b847e051fe49763bf105455659c265b7b4337d76087fad7"
+    }
+  },
+  {
+    "id": 65,
+    "title": "Deep Ensembles for Epistemic Uncertainty: A Frequentist Perspective",
+    "url": "https://arxiv.org/abs/2510.22063v4",
+    "folder": "Papers/FrequentistEnsembles",
+    "lean": [
+      "Papers/FrequentistEnsembles/Lean/Ensembles.lean"
+    ],
+    "pytorch": [
+      "Papers/FrequentistEnsembles/pytorch/ensembles.py"
+    ],
+    "tests": [
+      "Papers/FrequentistEnsembles/tests/test_ensembles.py"
+    ],
+    "source_sha256": {
+      "2510.22063v4.pdf": "cdd58779987914887c81cb3da56c4a6aad1e4a3d423190ba163f443446961c01"
+    }
+  },
+  {
+    "id": 66,
+    "title": "Epistemic Uncertainty Is Not the Reducible Kind",
+    "url": "https://arxiv.org/abs/2606.12646v1",
+    "folder": "Papers/EpistemicReducibility",
+    "lean": [
+      "Papers/EpistemicReducibility/Lean/Reducibility.lean"
+    ],
+    "pytorch": [
+      "Papers/EpistemicReducibility/pytorch/reducibility.py"
+    ],
+    "tests": [
+      "Papers/EpistemicReducibility/tests/test_reducibility.py"
+    ],
+    "source_sha256": {
+      "2606.12646v1.pdf": "6c9f8fe02ec1f472f1ac22cb8ebbe566b69ac8c1860916572982508795702ac1"
+    }
+  },
+  {
+    "id": 67,
+    "title": "Evaluating Epistemic Uncertainty: Beyond OOD Detection and Active Learning",
+    "url": "https://arxiv.org/abs/2607.14817v2",
+    "folder": "Papers/EpistemicEvaluation",
+    "lean": [
+      "Papers/EpistemicEvaluation/Lean/Evaluation.lean"
+    ],
+    "pytorch": [
+      "Papers/EpistemicEvaluation/pytorch/evaluation.py"
+    ],
+    "tests": [
+      "Papers/EpistemicEvaluation/tests/test_evaluation.py"
+    ],
+    "source_sha256": {
+      "2607.14817v2.pdf": "6531837b19a66752bfaafe3e76ae7074db2388d7aba55b886e34d061cdff31e5"
+    }
+  },
+  {
+    "id": 68,
+    "title": "Interpretable attribution of decision-relevant uncertainty in AI",
+    "url": "https://doi.org/10.1038/s42256-026-01340-7",
+    "folder": "Papers/DecisionUncertainty",
+    "lean": [
+      "Papers/DecisionUncertainty/Lean/VerifiedLimits.lean",
+      "Papers/DecisionUncertainty/Lean/Attribution.lean"
+    ],
+    "pytorch": [
+      "Papers/DecisionUncertainty/pytorch/attribution.py"
+    ],
+    "tests": [
+      "Papers/DecisionUncertainty/tests/test_attribution.py"
+    ],
+    "source_sha256": {
+      "s42256-026-01340-7.pdf": "8d4e86e6f1e8f83136c374066cea149da252d46d1bb52d2aae5eaa88cddfd014",
+      "42256_2026_1340_MOESM1_ESM.pdf": "a2d5bc823e5956264ac18ea755ca987d762cbf11478b259901f27c90ca7eb268"
+    }
+  },
+  {
+    "id": 69,
+    "title": "Uncertainty as Feature Gaps: Epistemic Uncertainty Quantification of LLMs in Contextual Question-Answering",
+    "url": "https://arxiv.org/abs/2510.02671v1",
+    "folder": "Papers/FeatureGaps",
+    "lean": [
+      "Papers/FeatureGaps/Lean/FeatureGaps.lean"
+    ],
+    "pytorch": [
+      "Papers/FeatureGaps/pytorch/feature_gaps.py"
+    ],
+    "tests": [
+      "Papers/FeatureGaps/tests/test_feature_gaps.py"
+    ],
+    "source_sha256": {
+      "2510.02671v1.pdf": "d35622f7e6315d8a4072d1a0e9450df1593d3367d3e4a55eadfc026ad8968736"
+    }
+  },
+  {
+    "id": 70,
+    "title": "EvidentialRAG: Quantifying and Mitigating Information Conflict in Multi-Source Retrieval-Augmented Generation via Evidential Deep Learning",
+    "url": "https://arxiv.org/abs/2607.10491v1",
+    "folder": "Papers/EvidentialRAG",
+    "lean": [
+      "Papers/EvidentialRAG/Lean/Fusion.lean"
+    ],
+    "pytorch": [
+      "Papers/EvidentialRAG/pytorch/evidential_rag.py"
+    ],
+    "tests": [
+      "Papers/EvidentialRAG/tests/test_evidential_rag.py"
+    ],
+    "source_sha256": {
+      "2607.10491v1.pdf": "f703e481ebd9a6dbccd985b183cb0db53953cc995379e6f14727d755e3413e2b"
+    }
   }
 ]

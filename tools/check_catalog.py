@@ -51,7 +51,11 @@ def main():
             name.endswith(".pdf") and re.fullmatch(r"[a-f0-9]{64}", digest)
             for name, digest in c["source_sha256"].items()
         )
-        require(arxiv or pinned_pdf or pinned_cvf or pinned_openreview,
+        publisher_doi = re.fullmatch(r"https://doi\.org/10\.1038/(s\d{5}-\d{3}-\d{5}-\d)", c["url"])
+        pinned_publisher = publisher_doi and re.fullmatch(
+            r"[a-f0-9]{64}", c["source_sha256"].get(publisher_doi[1] + ".pdf", "")
+        )
+        require(arxiv or pinned_pdf or pinned_cvf or pinned_openreview or pinned_publisher,
                 f"Source needs a version or pinned PDF digest for {folder}")
         require(f"({folder}/README.md)" in root_text, f"Missing paper guide for {folder}")
         require(c["url"] in contents(folder + "/README.md"), f"Paper link missing from {folder}")

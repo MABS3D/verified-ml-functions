@@ -2,7 +2,7 @@
 
 [![Verification](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml/badge.svg)](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml)
 
-This is a collection of small machine learning calculations from 48 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
+This is a collection of small machine learning calculations from 70 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
 
 Start with [Gated Attention](Papers/GatedAttention/README.md). If the input to a sigmoid gate is zero, the gate is one half. Multiplying by that gate must halve the value passing through it. Here is how we checked that idea in two settings.
 
@@ -130,6 +130,20 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [I-CALM](Papers/ICALM/README.md) | Selecting an uncertainty threshold with a finite-sample error guarantee |
 | [TwistedMerge](Papers/TwistedMerge/README.md) | Testing whether alignment residuals support a certified central obstruction |
 | [MARVEL](Papers/MARVEL/README.md) | Routing between task and abstention LoRA experts |
+
+### Epistemic uncertainty and decision quality
+
+| Paper | A calculation you can inspect |
+| --- | --- |
+| [Quantifying Epistemic Uncertainty in Diffusion Models](Papers/FLARE/README.md) | Propagating Fisher–Laplace uncertainty along fixed-noise diffusion trajectories |
+| [Efficient Epistemic Uncertainty Estimation for Large Language Models via Knowledge Distillation](Papers/EpistemicDistillation/README.md) | Splitting draft disagreement from bias and fitting the stochastic teacher mean |
+| [Revealing Epistemic Uncertainty in MLLMs via Causal-Invariant Masking](Papers/CausalInvariantMasking/README.md) | Measuring semantic KL and expected embedding drift after causal masking |
+| [Deep Ensembles for Epistemic Uncertainty: A Frequentist Perspective](Papers/FrequentistEnsembles/README.md) | Separating seed and data variation and evaluating the Fisher approximation |
+| [Epistemic Uncertainty Is Not the Reducible Kind](Papers/EpistemicReducibility/README.md) | Measuring observation value, noisy probe floors and Gaussian screening |
+| [Evaluating Epistemic Uncertainty: Beyond OOD Detection and Active Learning](Papers/EpistemicEvaluation/README.md) | Computing selective risk, regret, Pareto gap and acquisition criteria |
+| [Interpretable attribution of decision-relevant uncertainty in AI](Papers/DecisionUncertainty/README.md) | Fitting sparse polynomial chaos and attributing decision value with Sobol or Shapley effects |
+| [Uncertainty as Feature Gaps: Epistemic Uncertainty Quantification of LLMs in Contextual Question-Answering](Papers/FeatureGaps/README.md) | Measuring contextual uncertainty from contrastive feature directions and hidden-state gaps |
+| [EvidentialRAG: Quantifying and Mitigating Information Conflict in Multi-Source Retrieval-Augmented Generation via Evidential Deep Learning](Papers/EvidentialRAG/README.md) | Fusing evidence in retrieval order, routing by ignorance, and evaluating refusals |
 
 ## What is included
 
