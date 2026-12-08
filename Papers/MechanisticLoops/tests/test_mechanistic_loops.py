@@ -5,9 +5,10 @@ import torch
 from torch.testing import assert_close
 
 from Papers.MechanisticLoops.pytorch.loops import (
-    TransformerBlock, attention, attention_bound, column_concentration,
-    limiting_behavior, logit_lens, mean_row_entropy, mixing_score, phase_cosine,
-    sink_rate, sink_score, spectral_radius, trace_loops, update_state,
+    TransformerBlock, attention, attention_bound, attention_scores, attention_scores_bound,
+    column_concentration, limiting_behavior, linear_probe, logit_lens, mean_row_entropy,
+    mixing_score, option_accuracy, option_log_score, phase_cosine, sink_rate, sink_score,
+    spectral_radius, trace_loops, update_state,
 )
 
 
@@ -24,16 +25,22 @@ class MechanisticLoopTests(unittest.TestCase):
 
     def test_attention_equation_and_bound(self):
         x = torch.tensor([[1., 0.], [1., 2.], [0., 1.]], dtype=torch.float64)
-        wq = torch.tensor([[1., 0.], [1., 1.]], dtype=x.dtype)
-        wk = torch.tensor([[0., 1.], [1., 1.]], dtype=x.dtype)
-        wv = torch.eye(2, dtype=x.dtype)
+        wq = torch.tensor([[1., 0., 1.], [1., 1., 0.]], dtype=x.dtype)
+        wk = torch.tensor([[0., 1., 1.], [1., 1., 1.]], dtype=x.dtype)
+        wv = torch.tensor([[1., 0., 0.], [0., 1., 0.]], dtype=x.dtype)
         y = x + .01
+        scores = x @ (wq @ wk.mT) @ x.mT / math.sqrt(3)
+        assert_close(attention_scores(x, wq, wk), scores)
         value, pattern = attention(x, wq, wk, wv)
-        expected = ((x @ (wq @ wk.mT) @ x.mT) / math.sqrt(2)).masked_fill(
-            ~torch.ones(3, 3, dtype=torch.bool).tril(), -torch.inf).softmax(-1)
+        expected = scores.masked_fill(~torch.ones(3, 3, dtype=torch.bool).tril(), -torch.inf).softmax(-1)
         assert_close(pattern, expected)
-        assert_close(value, expected @ x)
-        other = attention(y, wq, wk, wv)[1]
+        assert_close(value, expected @ (x @ wv))
+        value, pattern = attention(x, wq, wk, wv, causal=False)
+        assert_close(pattern, scores.softmax(dim=-1))
+        assert_close(value, pattern @ (x @ wv))
+        score_delta = torch.linalg.matrix_norm(scores - attention_scores(y, wq, wk))
+        self.assertLessEqual(score_delta, attention_scores_bound(x, y, wq, wk))
+        other = attention(y, wq, wk, wv, causal=False)[1]
         self.assertLessEqual(torch.linalg.matrix_norm(pattern - other), attention_bound(x, y, wq, wk))
 
     def check_metrics(self, device):
@@ -66,6 +73,18 @@ class MechanisticLoopTests(unittest.TestCase):
         assert_close(out[1, 0], 78 * x)
         assert_close(logit_lens(out, identity, lambda z: 2 * z), 2 * out)
 
+    def test_appendix_c_multiple_choice_scores(self):
+        x = torch.tensor([[[1., 3.], [3., 5.]], [[3., 1.], [5., 3.]]], dtype=torch.float64)
+        probe_scores = linear_probe(x, x.new_tensor([1., -1.]), x.new_tensor(.5), eps=0.)
+        assert_close(probe_scores, x.new_tensor([-1.5, 2.5]))
+
+        logits = torch.tensor([[[4., 0.], [0., 4.]], [[0., 4.], [4., 0.]]], dtype=x.dtype)
+        scores = option_log_score(logits, torch.tensor([[0, 1], [0, 1]]))
+        normalizer = 2 * math.log1p(math.exp(-4))
+        assert_close(scores, x.new_tensor([-normalizer, -8 - normalizer]))
+        assert_close(option_accuracy(torch.stack((scores, probe_scores)), torch.tensor([0, 1])),
+                     x.new_tensor(1))
+
     def test_linearized_dynamics_can_differ_from_full_dynamics(self):
         matrix = torch.diag(torch.tensor([.25, .75]))
         assert_close(spectral_radius(matrix), torch.tensor(.75))
@@ -80,3 +99,6 @@ class MechanisticLoopTests(unittest.TestCase):
         result = limiting_behavior(series)
         self.assertEqual(result.label.tolist(), [0, 1, 2, 3])
         self.assertAlmostEqual(result.frequency[1].item(), 1 / 16)
+        short = limiting_behavior(torch.tensor([.4, .51]))
+        self.assertEqual(short.label.item(), 2)
+        self.assertEqual(short.frequency.item(), .5)

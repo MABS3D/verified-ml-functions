@@ -8,14 +8,18 @@ from torch import nn
 from torch.nn import functional as F
 
 
+def attention_scores(x, wq, wk):
+    q, k = x @ wq, x @ wk
+    return q @ k.mT / math.sqrt(q.shape[-1])
+
+
 def attention(x, wq, wk, wv, *, causal=True):
-    q, k, v = (x @ w for w in (wq, wk, wv))
-    scores = q @ k.mT / math.sqrt(q.shape[-1])
+    scores = attention_scores(x, wq, wk)
     if causal:
         mask = torch.ones_like(scores, dtype=torch.bool).tril()
         scores = scores.masked_fill(~mask, -torch.inf)
     pattern = scores.softmax(dim=-1)
-    return pattern @ v, pattern
+    return pattern @ (x @ wv), pattern
 
 
 class TransformerBlock(nn.Module):
@@ -86,12 +90,17 @@ def column_concentration(pattern):
     return 1 - entropy(pattern.mean(dim=-2)) / math.log(n)
 
 
-def attention_bound(x, y, wq, wk, *, lipschitz=.5):
-    """Proposition 3.2 using Frobenius norms and the supplied L_sm."""
+def attention_scores_bound(x, y, wq, wk):
+    """Equation (11) in the Frobenius norm."""
     k = wq @ wk.mT
     norm = torch.linalg.matrix_norm
     b = torch.maximum(norm(x), norm(y))
-    return lipschitz * 2 * b * norm(k) * norm(x - y) / math.sqrt(wq.shape[-1])
+    return 2 * b * norm(k) * norm(x - y) / math.sqrt(wq.shape[-1])
+
+
+def attention_bound(x, y, wq, wk, *, lipschitz=.5):
+    """Equation (12) in the Frobenius norm, given L_sm."""
+    return lipschitz * attention_scores_bound(x, y, wq, wk)
 
 
 def update_state(x, embedding, a, b, residual):
@@ -107,6 +116,23 @@ def logit_lens(states, final_norm, unembed):
     return unembed(final_norm(states))
 
 
+def linear_probe(states, weight, bias, *, eps=1e-5):
+    """Score each option from the token mean, with non-affine LayerNorm."""
+    pooled = states.mean(dim=-2)
+    normalized = F.layer_norm(pooled, (pooled.shape[-1],), eps=eps)
+    return normalized @ weight + bias
+
+
+def option_log_score(logits, targets):
+    """Sum next-token log probabilities over the option's tokens."""
+    token_log_probs = logits.log_softmax(dim=-1).gather(dim=-1, index=targets.unsqueeze(-1))
+    return token_log_probs.squeeze(-1).sum(dim=-1)
+
+
+def option_accuracy(scores, answers):
+    return (scores.argmax(dim=-1) == answers).to(scores.dtype).mean()
+
+
 class Behavior(NamedTuple):
     label: torch.Tensor
     frequency: torch.Tensor
@@ -120,7 +146,7 @@ def limiting_behavior(series, *, threshold=.05, fixed_fraction=.9, norm_series=F
     Labels 0, 1, 2 and 3 denote fixed point, orbit, slider and unknown.
     """
     n = series.shape[-1]
-    if n < 3 or threshold <= 0 or not 0 <= fixed_fraction <= 1:
+    if n < 2 or threshold <= 0 or not 0 <= fixed_fraction <= 1:
         raise ValueError("invalid series length or classification thresholds")
     if series.dtype not in (torch.float32, torch.float64):
         series = series.float()
