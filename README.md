@@ -128,6 +128,8 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [TAPS](Papers/TAPS/README.md) | Isolating error corrections and rejections at matched coverage |
 | [SABER](Papers/SABER/README.md) | Routing between parametric and contextual answers with two reliability probes |
 | [I-CALM](Papers/ICALM/README.md) | Selecting an uncertainty threshold with a finite-sample error guarantee |
+| [TwistedMerge](Papers/TwistedMerge/README.md) | Testing whether alignment residuals support a certified central obstruction |
+| [MARVEL](Papers/MARVEL/README.md) | Routing between task and abstention LoRA experts |
 
 ## What is included
 

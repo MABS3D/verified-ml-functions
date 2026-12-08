@@ -57,3 +57,5 @@ import Papers.ScalingPastMemorization.Proofs
 import Papers.TAPS.Proofs
 import Papers.SABER.Proofs
 import Papers.ICALM.Proofs
+import Papers.TwistedMerge.Proofs
+import Papers.MARVEL.Proofs
