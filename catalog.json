@@ -1061,5 +1061,33 @@
     "source_sha256": {
       "2607.10059v2.html": "02687b3aa64d153abb542edb4287ac1771b052d6c320fdc00e0d2c35f80b3ada"
     }
+  },
+  {
+    "id": 43,
+    "title": "Generative Recursive Reasoning",
+    "url": "https://arxiv.org/abs/2605.19376v5",
+    "folder": "Papers/GRAM",
+    "lean": [
+      "Papers/GRAM/Lean/Dynamics.lean",
+      "Papers/GRAM/Lean/Architecture.lean",
+      "Papers/GRAM/Lean/Gaussian.lean",
+      "Papers/GRAM/Lean/Probability.lean",
+      "Papers/GRAM/Lean/GaussianMoments.lean",
+      "Papers/GRAM/Lean/Training.lean",
+      "Papers/GRAM/Lean/Evaluation.lean"
+    ],
+    "pytorch": [
+      "Papers/GRAM/pytorch/__main__.py",
+      "Papers/GRAM/pytorch/evaluation.py",
+      "Papers/GRAM/pytorch/model.py",
+      "Papers/GRAM/pytorch/objectives.py",
+      "Papers/GRAM/pytorch/ppo.py"
+    ],
+    "tests": [
+      "Papers/GRAM/tests/test_gram.py"
+    ],
+    "source_sha256": {
+      "2605.19376v5.pdf": "46fa39b7a991eaf97c9573862a396408d4cdef5b1306b1370c6616110bc9c1b0"
+    }
   }
 ]

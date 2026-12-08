@@ -2,7 +2,7 @@
 
 [![Verification](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml/badge.svg)](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml)
 
-This is a collection of small machine learning calculations from 42 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
+This is a collection of small machine learning calculations from 43 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
 
 Start with [Gated Attention](Papers/GatedAttention/README.md). If the input to a sigmoid gate is zero, the gate is one half. Multiplying by that gate must halve the value passing through it. Here is how we checked that idea in two settings.
 
@@ -75,6 +75,7 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [CODI](Papers/CODI/README.md) | Matching teacher and student states |
 | [Soft Thinking](Papers/SoftThinking/README.md) | Averaging candidate token embeddings |
 | [LOTUS](Papers/LOTUS/README.md) | Refining a state with a fixed input |
+| [Generative Recursive Reasoning](Papers/GRAM/README.md) | Factoring the trajectory KL into conditional KL terms |
 | [Selective Latent Thinking](Papers/SelectiveLatentThinking/README.md) | Accepting a draft prefix |
 | [ALAR](Papers/ALAR/README.md) | Scoring latent and visible actions |
 | [Latent Thoughts Tuning](Papers/LatentThoughtsTuning/README.md) | Mixing a predicted embedding with context |

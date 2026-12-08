@@ -40,3 +40,4 @@ import Papers.LongToShort.Proofs
 import Papers.MIR.Proofs
 import Papers.MultiEpochSGD.Proofs
 import Papers.AgentAbstain.Proofs
+import Papers.GRAM.Proofs
