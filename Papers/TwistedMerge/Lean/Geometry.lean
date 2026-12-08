@@ -1,6 +1,7 @@
 import Papers.TwistedMerge.Lean.Descent
 import Mathlib.CategoryTheory.Limits.Shapes.WidePullbacks
 import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
+import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 import Mathlib.Topology.Closure
 
 /-! Cover overlaps and the comparison maps used by the geometric interpretations. -/
@@ -65,6 +66,23 @@ structure CentralExtension (A G P : Type*) [CommGroup A] [Group G] [Group P] whe
   exact_kernel : ∀ x, project x = 1 ↔ ∃ a, scalar a = x
   surjective : Function.Surjective project
 
+/-- The scalar extension 1 → Kˣ → GL → PGL → 1 for a positive matrix dimension. -/
+def matrixCentralExtension (n K : Type*) [Fintype n] [DecidableEq n] [Nonempty n] [Field K] :
+    CentralExtension Kˣ (Matrix.GeneralLinearGroup n K) (Matrix.ProjGenLinGroup n K) where
+  scalar := Matrix.GeneralLinearGroup.scalar n
+  project := Matrix.ProjGenLinGroup.mk
+  injective := by
+    intro a b h
+    obtain ⟨i⟩ := (inferInstance : Nonempty n)
+    apply Units.ext
+    have he := congrArg (fun m : Matrix.GeneralLinearGroup n K => (m : Matrix n n K) i i) h
+    simpa [Matrix.scalar] using he
+  central x a := (Matrix.GeneralLinearGroup.scalar_commute a x).symm
+  exact_kernel g := by
+    rw [Matrix.ProjGenLinGroup.mk_eq_one, Matrix.GeneralLinearGroup.center_eq_range_scalar]
+    rfl
+  surjective := Matrix.ProjGenLinGroup.mk_surjective
+
 theorem central_lift_residual {A G P V : Type*} [CommGroup A] [Group G] [Group P]
     (ext : CentralExtension A G P) (lift : V → V → G) (i j k : V)
     (h : ext.project (lift i j) * ext.project (lift j k) = ext.project (lift i k)) :
@@ -73,6 +91,13 @@ theorem central_lift_residual {A G P V : Type*} [CommGroup A] [Group G] [Group P
     simp [triangle, h]
   obtain ⟨a, ha⟩ := (ext.exact_kernel _).1 hp
   exact ⟨a, ha, fun b hb => ext.injective (hb.trans ha.symm)⟩
+
+theorem matrix_projective_lift_residual {n K V : Type*} [Fintype n] [DecidableEq n] [Nonempty n] [Field K]
+    (lift : V → V → Matrix.GeneralLinearGroup n K) (i j k : V)
+    (h : Matrix.ProjGenLinGroup.mk (lift i j) * Matrix.ProjGenLinGroup.mk (lift j k) =
+      Matrix.ProjGenLinGroup.mk (lift i k)) :
+    ∃! a : Kˣ, Matrix.GeneralLinearGroup.scalar n a = triangle lift i j k :=
+  central_lift_residual (matrixCentralExtension n K) lift i j k h
 
 /-- Inputs of the fixed-cover to site comparison in the projective-lifting theorem. -/
 structure SiteLiftComparison (Cech Site Torsor : Type*) [AddCommGroup Cech] [AddCommGroup Site] where

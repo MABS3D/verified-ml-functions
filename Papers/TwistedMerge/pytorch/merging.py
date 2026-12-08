@@ -5,6 +5,13 @@ import math
 import torch
 
 
+def chart_difference(expert, base):
+    """Subtract checkpoints encoded in the same parameter chart."""
+    if expert.shape != base.shape:
+        raise ValueError("Parameter vectors must have the same chart shape.")
+    return expert - base
+
+
 def adapter_gauge(b, a, q):
     """Apply (B,A) ↦ (BQ,Q⁻¹A) with a batched linear solve."""
     return b @ q, torch.linalg.solve(q, a)
@@ -77,6 +84,14 @@ def rank_admissible(rank, *, index=None, lower_bound=None):
     return lower_bound is not None and rank > 0 and rank >= lower_bound
 
 
+def realized_rank_index(ranks):
+    """Evaluate the gcd of a supplied complete family of realized ranks."""
+    ranks = tuple(ranks)
+    if any(not isinstance(rank, int) or rank < 0 for rank in ranks):
+        raise ValueError("Realized ranks must be natural numbers.")
+    return math.gcd(*ranks)
+
+
 def tested_lift_threshold(ranks, passes):
     """Return the smallest rank passing the implemented test, or None."""
     return next((rank for rank in sorted(set(ranks)) if rank > 0 and passes(rank)), None)
@@ -112,6 +127,21 @@ def greedy_soup(checkpoints, validation_risk):
             chosen.append(i)
             model, risk = candidate, candidate_risk
     return tuple(chosen), model, risk
+
+
+def uniform_risk_error(population, empirical):
+    """Maximum absolute calibration error over the evaluated predictor family."""
+    if population.shape != empirical.shape or not population.numel():
+        raise ValueError("Provide population and empirical risks for the same finite family.")
+    return (population - empirical).abs().max()
+
+
+def validation_risk_upper_bound(best_population_risk, epsilon):
+    return best_population_risk + 2 * epsilon
+
+
+def rejected_soup_lower_bound(current_population_risk, epsilon, *, margin=0.0):
+    return current_population_risk + margin - 2 * epsilon
 
 
 def choose_validation_candidate(base, synchronized, projective, branches, validation_risk):

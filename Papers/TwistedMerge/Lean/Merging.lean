@@ -202,5 +202,25 @@ def determinationScore {I : Type*} (items : Finset I) (measured predicted : I �
 def leaveSettingOut {I S : Type*} [DecidableEq S] (items : Finset I) (setting : I → S) (held : S) :
     Finset I × Finset I := (items.filter (fun i => setting i ≠ held), items.filter (fun i => setting i = held))
 
+def frobeniusSquared {d n : ℕ} (a : Matrix (Fin d) (Fin n) ℝ) : ℝ :=
+  ∑ i, ∑ j, (a i j)^2
+
+def gramRank {d r : ℕ} (b : Matrix (Fin d) (Fin r) ℝ) :
+    Matrix (Fin r) (Fin r) ℝ := b.transpose * b
+
+theorem gramRank_gauge {d r : ℕ} (b : Matrix (Fin d) (Fin r) ℝ)
+    (q : Matrix (Fin r) (Fin r) ℝ) : gramRank (b*q) = q.transpose * gramRank b * q := by
+  simp only [gramRank, Matrix.transpose_mul, Matrix.mul_assoc]
+
+def synchronizationObjective {V : Type*} {r : ℕ} (edges : Finset (V × V))
+    (transition : V → V → Matrix (Fin r) (Fin r) ℝ) (chart : V → Matrix (Fin r) (Fin r) ℝ)
+    (anchor : V) (weight : ℝ) : ℝ :=
+  (∑ e ∈ edges, frobeniusSquared (chart e.1 - transition e.1 e.2 * chart e.2)) +
+    weight ^ 2 * frobeniusSquared (chart anchor - 1)
+
+def pairedGroupMean {G I : Type*} (groups : Finset G) (members : G → Finset I)
+    (candidate baseline : I → ℝ) : ℝ :=
+  SelectiveQA.meanOn groups (fun g => pairedLossGap (members g) candidate baseline)
+
 end
 end TwistedMerge

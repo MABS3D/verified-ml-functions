@@ -299,5 +299,56 @@ def certificate (gates : Bool) (error : Option ℝ) (radius a b : ℝ) : Status 
 def reportedPhaseTolerance : ℝ := 3 / 10000
 def reportedConfidenceMargin : ℝ := 1 / 4
 
+def rootConfidence (nearest runnerUp : ℝ) : ℝ :=
+  (runnerUp - nearest) / max runnerUp (1 / 10^12)
+
+/-- A vertex potential shifts an edge cochain by the degree-zero coboundary. -/
+def shiftByPotential {V A : Type*} [AddCommGroup A] (edge : V → V → A) (potential : V → A)
+    (i j : V) : A := edge i j + (potential j - potential i)
+
+theorem face_sum_shiftByPotential {V A : Type*} [AddCommGroup A]
+    (edge : V → V → A) (potential : V → A) (i j k : V) :
+    shiftByPotential edge potential j k - shiftByPotential edge potential i k +
+      shiftByPotential edge potential i j = edge j k - edge i k + edge i j := by
+  unfold shiftByPotential
+  abel
+
+theorem log_scalar_triangle {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    Real.log (a*b/c) = Real.log b - Real.log c + Real.log a := by
+  rw [Real.log_div (mul_pos ha hb).ne' hc.ne', Real.log_mul ha.ne' hb.ne']
+  ring
+
+abbrev lastVertexDistinct (p : Equiv.Perm (Fin 3)) : Prop :=
+  p 0 < max (p 0) (p 1) ∧ max (p 0) (p 1) < max (max (p 0) (p 1)) (p 2)
+
+theorem lastVertexDistinct_iff : ∀ p : Equiv.Perm (Fin 3), lastVertexDistinct p ↔ p = 1 := by
+  intro p
+  constructor
+  · intro h
+    have h01 : p 0 < p 1 := (lt_max_iff.mp h.1).resolve_left (lt_irrefl _)
+    have hnext : p 1 < max (p 1) (p 2) := by simpa only [max_eq_right h01.le] using h.2
+    have h12 : p 1 < p 2 := (lt_max_iff.mp hnext).resolve_left (lt_irrefl _)
+    have h0 : p 0 = 0 := by apply Fin.ext; omega
+    have h1 : p 1 = 1 := by apply Fin.ext; omega
+    have h2 : p 2 = 2 := by apply Fin.ext; omega
+    apply Equiv.ext
+    intro i
+    fin_cases i
+    · exact h0
+    · exact h1
+    · exact h2
+  · rintro rfl
+    decide
+
+theorem barycentric_face_evaluation {A : Type*} [AddCommGroup A] (value : A) :
+    (∑ p : Equiv.Perm (Fin 3), (↑(Equiv.Perm.sign p) : ℤ) •
+      (if lastVertexDistinct p then value else 0)) = value := by
+  simp_rw [lastVertexDistinct_iff]
+  rw [Finset.sum_eq_single 1]
+  · simp
+  · intro p _ hp
+    simp [hp]
+  · simp
+
 end
 end TwistedMerge

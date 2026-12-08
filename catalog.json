@@ -1405,14 +1405,19 @@
       "Papers/TwistedMerge/Lean/Certification.lean",
       "Papers/TwistedMerge/Lean/Merging.lean",
       "Papers/TwistedMerge/Lean/Lifts.lean",
-      "Papers/TwistedMerge/Lean/Geometry.lean"
+      "Papers/TwistedMerge/Lean/Geometry.lean",
+      "Papers/TwistedMerge/Lean/Pipeline.lean"
     ],
     "pytorch": [
       "Papers/TwistedMerge/pytorch/twisted.py",
-      "Papers/TwistedMerge/pytorch/merging.py"
+      "Papers/TwistedMerge/pytorch/merging.py",
+      "Papers/TwistedMerge/pytorch/algebra.py",
+      "Papers/TwistedMerge/pytorch/experiments.py",
+      "Papers/TwistedMerge/pytorch/pipeline.py"
     ],
     "tests": [
-      "Papers/TwistedMerge/tests/test_twisted.py"
+      "Papers/TwistedMerge/tests/test_twisted.py",
+      "Papers/TwistedMerge/tests/test_extensions.py"
     ],
     "source_sha256": {
       "2607.20887v1.pdf": "72ad3d4c9eb941a79cf963b2fbc6a782e889007d7bcfe932c343ad79ecb24eb2"
