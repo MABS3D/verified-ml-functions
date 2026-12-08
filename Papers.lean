@@ -54,3 +54,6 @@ import Papers.InternalRepetition.Proofs
 import Papers.MemorizationWindow.Proofs
 import Papers.LongCoTSFT.Proofs
 import Papers.ScalingPastMemorization.Proofs
+import Papers.TAPS.Proofs
+import Papers.SABER.Proofs
+import Papers.ICALM.Proofs

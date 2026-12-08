@@ -1339,5 +1339,60 @@
     "source_sha256": {
       "2612.03106v1.pdf": "871deea54509fa1743d7079681b13e8286b802abb2a7a5846f75bd9934036a4a"
     }
+  },
+  {
+    "id": 57,
+    "title": "Strong yet Controllable LLM Abstention without Learning to Abstain",
+    "url": "https://arxiv.org/abs/2610.16318v2",
+    "folder": "Papers/TAPS",
+    "lean": [
+      "Papers/TAPS/Lean/TAPS.lean"
+    ],
+    "pytorch": [
+      "Papers/TAPS/pytorch/taps.py"
+    ],
+    "tests": [
+      "Papers/TAPS/tests/test_taps.py"
+    ],
+    "source_sha256": {
+      "2610.16318v2.pdf": "2025def3e9a050a1d5a425ea516a3dc23ddc2415afdfba54ed4deff20fd642e7"
+    }
+  },
+  {
+    "id": 58,
+    "title": "Trust or Abstain? A Self-Aware RAG Approach",
+    "url": "https://arxiv.org/abs/2605.18792v1",
+    "folder": "Papers/SABER",
+    "lean": [
+      "Papers/SABER/Lean/SABER.lean"
+    ],
+    "pytorch": [
+      "Papers/SABER/pytorch/saber.py"
+    ],
+    "tests": [
+      "Papers/SABER/tests/test_saber.py"
+    ],
+    "source_sha256": {
+      "2605.18792v1.pdf": "9195a19156908c1891ae314ffbd44525fca019fb311e00b17c209ffbb6a32962"
+    }
+  },
+  {
+    "id": 59,
+    "title": "I-CALM: Incentivizing Confidence-Aware Abstention for LLM Selective Answering",
+    "url": "https://arxiv.org/abs/2604.03904v2",
+    "folder": "Papers/ICALM",
+    "lean": [
+      "Papers/ICALM/Lean/Metrics.lean",
+      "Papers/ICALM/Lean/Certification.lean"
+    ],
+    "pytorch": [
+      "Papers/ICALM/pytorch/icalm.py"
+    ],
+    "tests": [
+      "Papers/ICALM/tests/test_icalm.py"
+    ],
+    "source_sha256": {
+      "2604.03904v2.pdf": "e0e1d19c65110668305b78364cc3681f93d39b1d4053b78e9629952e07397582"
+    }
   }
 ]

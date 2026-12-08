@@ -125,6 +125,9 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [MIR and SoftQ](Papers/MIR/README.md) | Masking context and counting repeated data |
 | [Larger Datasets Can Be Repeated More](Papers/MultiEpochSGD/README.md) | Reusing examples across SGD epochs |
 | [AgentAbstain](Papers/AgentAbstain/README.md) | Counting success on paired tasks |
+| [TAPS](Papers/TAPS/README.md) | Isolating error corrections and rejections at matched coverage |
+| [SABER](Papers/SABER/README.md) | Routing between parametric and contextual answers with two reliability probes |
+| [I-CALM](Papers/ICALM/README.md) | Selecting an uncertainty threshold with a finite-sample error guarantee |
 
 ## What is included
 
