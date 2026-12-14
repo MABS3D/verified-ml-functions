@@ -2,7 +2,7 @@
 
 [![Verification](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml/badge.svg)](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml)
 
-This is a collection of small machine learning calculations from 70 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
+This is a collection of small machine learning calculations from 78 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
 
 Start with [Gated Attention](Papers/GatedAttention/README.md). If the input to a sigmoid gate is zero, the gate is one half. Multiplying by that gate must halve the value passing through it. Here is how we checked that idea in two settings.
 
@@ -144,6 +144,14 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [Interpretable attribution of decision-relevant uncertainty in AI](Papers/DecisionUncertainty/README.md) | Fitting sparse polynomial chaos and attributing decision value with Sobol or Shapley effects |
 | [Uncertainty as Feature Gaps: Epistemic Uncertainty Quantification of LLMs in Contextual Question-Answering](Papers/FeatureGaps/README.md) | Measuring contextual uncertainty from contrastive feature directions and hidden-state gaps |
 | [EvidentialRAG: Quantifying and Mitigating Information Conflict in Multi-Source Retrieval-Augmented Generation via Evidential Deep Learning](Papers/EvidentialRAG/README.md) | Fusing evidence in retrieval order, routing by ignorance, and evaluating refusals |
+| [Recurloop Transformer: Superposition Across Depth and Tokens](Papers/Recurloop/README.md) | Token-shifted feedback, truncated recurrent passes and matched compute |
+| [Many Sites, Rich Gates: Scaling LLMs with Per-Layer N-gram Embeddings](Papers/NGramPLE/README.md) | Packed lookup, contextual write, table updates and scaling fits |
+| [Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models](Papers/FinalLoopMixtures/README.md) | Final branches, responsibility gradients and local loss approximations |
+| [TensorLean: Formal Verification of Production GPU Kernels](Papers/TensorLean/README.md) | Synchronization, finite traces, ranking and floating-point bounds |
+| [Shallow Training, Deep Gains: Scaling Reward Fine-Tuning Across Depths in Looped Models](Papers/ShallowTraining/README.md) | Depth substitution, expected reward and transfer ratios |
+| [When Momentum Becomes Stale: Avoidable Forgetting in Muon at Language Model Data Switches](Papers/StaleMuon/README.md) | Inherited momentum, spectral doses and exposure |
+| [LoopMax: Aggressive Speculative Decoding for Looped Transformers](Papers/LoopMax/README.md) | Draft blocks, rejection correction and verification cost |
+| [TapeSAC: Automated, Pareto-Optimal Fine-Grained Memory Management for Large Model Training](Papers/TapeSAC/README.md) | Replay closure, budget constraints and exact small-trace planning |
 
 ## What is included
 

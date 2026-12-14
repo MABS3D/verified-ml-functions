@@ -1604,5 +1604,149 @@
     "source_sha256": {
       "2607.10491v1.pdf": "f703e481ebd9a6dbccd985b183cb0db53953cc995379e6f14727d755e3413e2b"
     }
+  },
+  {
+    "id": 71,
+    "title": "Recurloop Transformer: Superposition Across Depth and Tokens",
+    "url": "https://arxiv.org/abs/2612.03907v1",
+    "folder": "Papers/Recurloop",
+    "lean": [
+      "Papers/Recurloop/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/Recurloop/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/Recurloop/tests/test_recurloop.py"
+    ],
+    "source_sha256": {
+      "2612.03907v1.pdf": "fdd379d3cb16fffea1db1dfe9cfde2df0c31888dfad5604c38e8f6bde44a2ec4"
+    }
+  },
+  {
+    "id": 72,
+    "title": "Many Sites, Rich Gates: Scaling LLMs with Per-Layer N-gram Embeddings",
+    "url": "https://arxiv.org/abs/2612.13575v1",
+    "folder": "Papers/NGramPLE",
+    "lean": [
+      "Papers/NGramPLE/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/NGramPLE/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/NGramPLE/tests/test_ngrample.py"
+    ],
+    "source_sha256": {
+      "2612.13575v1.pdf": "f9996e89e7eeacef562e765a9b7c6e7dd1da50f999d32e53e46ec3dc4165799b"
+    }
+  },
+  {
+    "id": 73,
+    "title": "Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models",
+    "url": "https://arxiv.org/abs/2612.04683v1",
+    "folder": "Papers/FinalLoopMixtures",
+    "lean": [
+      "Papers/FinalLoopMixtures/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/FinalLoopMixtures/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/FinalLoopMixtures/tests/test_finalloopmixtures.py"
+    ],
+    "source_sha256": {
+      "2612.04683v1.pdf": "c99ae4d75f79dbd7a921de98c344c7d7d23f4921a9370439c99f9279d3ce06d9"
+    }
+  },
+  {
+    "id": 74,
+    "title": "TensorLean: Formal Verification of Production GPU Kernels",
+    "url": "https://arxiv.org/abs/2612.05654v1",
+    "folder": "Papers/TensorLean",
+    "lean": [
+      "Papers/TensorLean/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/TensorLean/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/TensorLean/tests/test_tensorlean.py"
+    ],
+    "source_sha256": {
+      "2612.05654v1.pdf": "1513e8cd03518a4791c7fc7a2914cff6e1ce8236a0c410412d395403629cf511"
+    }
+  },
+  {
+    "id": 75,
+    "title": "Shallow Training, Deep Gains: Scaling Reward Fine-Tuning Across Depths in Looped Models",
+    "url": "https://arxiv.org/abs/2612.03067v1",
+    "folder": "Papers/ShallowTraining",
+    "lean": [
+      "Papers/ShallowTraining/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/ShallowTraining/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/ShallowTraining/tests/test_shallowtraining.py"
+    ],
+    "source_sha256": {
+      "2612.03067v1.pdf": "f37f534dc9f22daf34f6e4b714a3ee27bd49c8d5fb6c3203d569a3da649eafcd"
+    }
+  },
+  {
+    "id": 76,
+    "title": "When Momentum Becomes Stale: Avoidable Forgetting in Muon at Language Model Data Switches",
+    "url": "https://arxiv.org/abs/2612.10927v1",
+    "folder": "Papers/StaleMuon",
+    "lean": [
+      "Papers/StaleMuon/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/StaleMuon/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/StaleMuon/tests/test_stalemuon.py"
+    ],
+    "source_sha256": {
+      "2612.10927v1.pdf": "984f4606506b1796ae263e6ab412f5346a86fbf85baf488762a025fed381a918"
+    }
+  },
+  {
+    "id": 77,
+    "title": "LoopMax: Aggressive Speculative Decoding for Looped Transformers",
+    "url": "https://arxiv.org/abs/2612.11533v1",
+    "folder": "Papers/LoopMax",
+    "lean": [
+      "Papers/LoopMax/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/LoopMax/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/LoopMax/tests/test_loopmax.py"
+    ],
+    "source_sha256": {
+      "2612.11533v1.pdf": "b7b23f50aaa403859d549634903f6f2d13ecc3813e079e9cc3bc63f6ee0a90e8"
+    }
+  },
+  {
+    "id": 78,
+    "title": "TapeSAC: Automated, Pareto-Optimal Fine-Grained Memory Management for Large Model Training",
+    "url": "https://arxiv.org/abs/2611.04897v1",
+    "folder": "Papers/TapeSAC",
+    "lean": [
+      "Papers/TapeSAC/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/TapeSAC/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/TapeSAC/tests/test_tapesac.py"
+    ],
+    "source_sha256": {
+      "2611.04897v1.pdf": "2032f39173427c204654ec46468b7826f347bf7151c48281e8c944657473034f"
+    }
   }
 ]

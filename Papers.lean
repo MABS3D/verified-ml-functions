@@ -68,3 +68,11 @@ import Papers.EpistemicEvaluation.Proofs
 import Papers.DecisionUncertainty.Proofs
 import Papers.FeatureGaps.Proofs
 import Papers.EvidentialRAG.Proofs
+import Papers.Recurloop.Proofs
+import Papers.NGramPLE.Proofs
+import Papers.FinalLoopMixtures.Proofs
+import Papers.TensorLean.Proofs
+import Papers.ShallowTraining.Proofs
+import Papers.StaleMuon.Proofs
+import Papers.LoopMax.Proofs
+import Papers.TapeSAC.Proofs
