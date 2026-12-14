@@ -2,7 +2,7 @@
 
 [![Verification](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml/badge.svg)](https://github.com/MABS3D/verified-ml-functions/actions/workflows/verify.yml)
 
-This is a collection of small machine learning calculations from 78 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
+This is a collection of small machine learning calculations from 88 papers. Each paper has a folder with the equations we wrote in Lean, the code you can run in PyTorch, and the tests we used to check it. You can try the examples on a CPU without downloading weights or training data.
 
 Start with [Gated Attention](Papers/GatedAttention/README.md). If the input to a sigmoid gate is zero, the gate is one half. Multiplying by that gate must halve the value passing through it. Here is how we checked that idea in two settings.
 
@@ -152,6 +152,21 @@ Each link opens a short guide with examples of what was proved, concrete tests a
 | [When Momentum Becomes Stale: Avoidable Forgetting in Muon at Language Model Data Switches](Papers/StaleMuon/README.md) | Inherited momentum, spectral doses and exposure |
 | [LoopMax: Aggressive Speculative Decoding for Looped Transformers](Papers/LoopMax/README.md) | Draft blocks, rejection correction and verification cost |
 | [TapeSAC: Automated, Pareto-Optimal Fine-Grained Memory Management for Large Model Training](Papers/TapeSAC/README.md) | Replay closure, budget constraints and exact small-trace planning |
+
+### Symbolic generalization, memory and loop dynamics
+
+| Paper | Calculations |
+| --- | --- |
+| [When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers](Papers/WaitCS/README.md) | Shallow execution alignment, clean and denoising waiting-state consistency |
+| [Emergent Symbols or Reasoning Shortcuts?](Papers/SymbolShortcuts/README.md) | Shortcut counts, pinning probabilities, semantic losses and role interventions |
+| [What drives the emergence of symbolic mechanisms in large language models?](Papers/SymbolicMechanisms/README.md) | Role vectors, binding tasks, mediation and attention controls |
+| [Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models](Papers/QueryHandoff/README.md) | Post-RoPE transfers, composition gain and conditional rescue |
+| [Tensorizing Engram: Sharing Latents Across N-Gram Embeddings is Beneficial in LLMs](Papers/TensorizedEngram/README.md) | CP factor sharing, order absorption, gated memory and causal convolution |
+| [Names Don't Matter: Symbol-Invariant Transformer for Open-Vocabulary Learning](Papers/SymbolInvariant/README.md) | Stream-equivariant embeddings, aggregation and open-vocabulary prediction |
+| [MixLoop: Mixed-Depth Serving of Looped Language Models via Model-System Co-Design](Papers/MixLoop/README.md) | Depth-specific LoRA, mixed batches and low-rank risk bounds |
+| [Rectifying Latent Dynamics inside Looped Transformers](Papers/LatentRectification/README.md) | Depth control, rectified residuals and per-token clipping |
+| [FlashLoop: Fast and Memory-Efficient Looped Transformers via Lazy Updates](Papers/FlashLoop/README.md) | Nested sparse attention, active tokens and INT4 cache reconstruction |
+| [Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?](Papers/JacobianLens/README.md) | Per-loop Jacobian maps, causal edits and cancellation diagnostics |
 
 ## What is included
 

@@ -76,3 +76,13 @@ import Papers.ShallowTraining.Proofs
 import Papers.StaleMuon.Proofs
 import Papers.LoopMax.Proofs
 import Papers.TapeSAC.Proofs
+import Papers.WaitCS.Proofs
+import Papers.SymbolShortcuts.Proofs
+import Papers.SymbolicMechanisms.Proofs
+import Papers.QueryHandoff.Proofs
+import Papers.TensorizedEngram.Proofs
+import Papers.SymbolInvariant.Proofs
+import Papers.MixLoop.Proofs
+import Papers.LatentRectification.Proofs
+import Papers.FlashLoop.Proofs
+import Papers.JacobianLens.Proofs

@@ -1748,5 +1748,185 @@
     "source_sha256": {
       "2611.04897v1.pdf": "2032f39173427c204654ec46468b7826f347bf7151c48281e8c944657473034f"
     }
+  },
+  {
+    "id": 79,
+    "title": "When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers",
+    "url": "https://arxiv.org/abs/2612.15632v1",
+    "folder": "Papers/WaitCS",
+    "lean": [
+      "Papers/WaitCS/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/WaitCS/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/WaitCS/tests/test_waitcs.py"
+    ],
+    "source_sha256": {
+      "2612.15632v1.pdf": "6a51f0e2d4cb4ec623e1511e444262d2522b2a87d8541c12462054b3f20556b5"
+    }
+  },
+  {
+    "id": 80,
+    "title": "Emergent Symbols or Reasoning Shortcuts?",
+    "url": "https://arxiv.org/abs/2612.06114v3",
+    "folder": "Papers/SymbolShortcuts",
+    "lean": [
+      "Papers/SymbolShortcuts/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/SymbolShortcuts/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/SymbolShortcuts/tests/test_symbolshortcuts.py"
+    ],
+    "source_sha256": {
+      "2612.06114v3.pdf": "7d0e06e0af60a09661eccb1f9db8a6733266a0e7708370080f3acc2271b38d4c"
+    }
+  },
+  {
+    "id": 81,
+    "title": "What drives the emergence of symbolic mechanisms in large language models?",
+    "url": "https://arxiv.org/abs/2611.13270v1",
+    "folder": "Papers/SymbolicMechanisms",
+    "lean": [
+      "Papers/SymbolicMechanisms/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/SymbolicMechanisms/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/SymbolicMechanisms/tests/test_symbolicmechanisms.py"
+    ],
+    "source_sha256": {
+      "2611.13270v1.pdf": "05ccff55426674400298cda7792c2a4c87410d3189156540198336d535aaa2c5"
+    }
+  },
+  {
+    "id": 82,
+    "title": "Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models",
+    "url": "https://arxiv.org/abs/2610.34639v1",
+    "folder": "Papers/QueryHandoff",
+    "lean": [
+      "Papers/QueryHandoff/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/QueryHandoff/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/QueryHandoff/tests/test_queryhandoff.py"
+    ],
+    "source_sha256": {
+      "2610.34639v1.pdf": "957380bdf45c64b7cc5715b38ff6807b72fb657cdb185ea5427037a6e1c25a09"
+    }
+  },
+  {
+    "id": 83,
+    "title": "Tensorizing Engram: Sharing Latents Across N-Gram Embeddings is Beneficial in LLMs",
+    "url": "https://arxiv.org/abs/2606.08347v1",
+    "folder": "Papers/TensorizedEngram",
+    "lean": [
+      "Papers/TensorizedEngram/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/TensorizedEngram/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/TensorizedEngram/tests/test_tensorizedengram.py"
+    ],
+    "source_sha256": {
+      "2606.08347v1.pdf": "d665442816a3d20351adb46c2bfa677a2203c8137e5c54115d86af490f5538ac"
+    }
+  },
+  {
+    "id": 84,
+    "title": "Names Don't Matter: Symbol-Invariant Transformer for Open-Vocabulary Learning",
+    "url": "https://arxiv.org/abs/2601.23169v2",
+    "folder": "Papers/SymbolInvariant",
+    "lean": [
+      "Papers/SymbolInvariant/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/SymbolInvariant/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/SymbolInvariant/tests/test_symbolinvariant.py"
+    ],
+    "source_sha256": {
+      "2601.23169v2.pdf": "6fc25bcb5975cc3e11e8d67c5e2aedb9470eadccc0f8a8a288252ce3fa422c1d"
+    }
+  },
+  {
+    "id": 85,
+    "title": "MixLoop: Mixed-Depth Serving of Looped Language Models via Model-System Co-Design",
+    "url": "https://arxiv.org/abs/2612.15467v1",
+    "folder": "Papers/MixLoop",
+    "lean": [
+      "Papers/MixLoop/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/MixLoop/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/MixLoop/tests/test_mixloop.py"
+    ],
+    "source_sha256": {
+      "2612.15467v1.pdf": "53982165463ba8a826d1c654e87ca8e923855c7590da87ce44235184cb3f9e2a"
+    }
+  },
+  {
+    "id": 86,
+    "title": "Rectifying Latent Dynamics inside Looped Transformers",
+    "url": "https://arxiv.org/abs/2611.37814v1",
+    "folder": "Papers/LatentRectification",
+    "lean": [
+      "Papers/LatentRectification/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/LatentRectification/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/LatentRectification/tests/test_latentrectification.py"
+    ],
+    "source_sha256": {
+      "2611.37814v1.pdf": "2b68a2f05782c82e42ff1d403dafa8ef2621070ad873e05e4f5f3103a291afbf"
+    }
+  },
+  {
+    "id": 87,
+    "title": "FlashLoop: Fast and Memory-Efficient Looped Transformers via Lazy Updates",
+    "url": "https://arxiv.org/abs/2609.29812v2",
+    "folder": "Papers/FlashLoop",
+    "lean": [
+      "Papers/FlashLoop/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/FlashLoop/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/FlashLoop/tests/test_flashloop.py"
+    ],
+    "source_sha256": {
+      "2609.29812v2.pdf": "b2585e539a911a99cb0e9ac4ed5a68bca3cbdfb26919b8f476fdef21ef13eb09"
+    }
+  },
+  {
+    "id": 88,
+    "title": "Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?",
+    "url": "https://arxiv.org/abs/2609.01924v2",
+    "folder": "Papers/JacobianLens",
+    "lean": [
+      "Papers/JacobianLens/Lean/Equations.lean"
+    ],
+    "pytorch": [
+      "Papers/JacobianLens/pytorch/equations.py"
+    ],
+    "tests": [
+      "Papers/JacobianLens/tests/test_jacobianlens.py"
+    ],
+    "source_sha256": {
+      "2609.01924v2.pdf": "287c69e245bc83ad7a41eca71abead5ca3d5e5721d9b4a09e918aa767d90777d"
+    }
   }
 ]
